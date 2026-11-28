@@ -12,7 +12,7 @@ import platform
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 # Largo máximo seguro de un enlace mailto: (algunos clientes cortan alrededor de 2000)
 LARGO_MAXIMO_MAILTO = 1800
@@ -118,7 +118,18 @@ def resumen_reporte(textos, tipo, descripcion, contexto, ruta_archivo):
 
 
 def enlace_mailto(destino, asunto, cuerpo):
+    """Enlace que abre el programa de correo predeterminado (Outlook, Thunderbird, Mail...)."""
     return f'mailto:{destino}?subject={quote(asunto)}&body={quote(cuerpo)}'
+
+
+def enlace_gmail(destino, asunto, cuerpo):
+    """Enlace que abre la ventana "Redactar" de Gmail en el navegador, ya completa.
+    El cuerpo va último, así un recorte por largo solo acorta el texto."""
+    datos = {'view': 'cm', 'fs': '1', 'to': destino, 'su': asunto, 'body': cuerpo}
+    return 'https://mail.google.com/mail/?' + urlencode(datos, quote_via=quote)
+
+
+ENLACES = {'mailto': enlace_mailto, 'gmail': enlace_gmail}
 
 
 def guardar_reporte(texto, carpeta):
@@ -130,20 +141,22 @@ def guardar_reporte(texto, carpeta):
     return ruta
 
 
-def preparar_envio(textos, destino, tipo, descripcion, contexto, texto_reporte, carpeta):
+def preparar_envio(textos, destino, tipo, descripcion, contexto, texto_reporte, carpeta, via='mailto'):
     """Decide qué se manda por email.
 
-    Devuelve (url_mailto, ruta_reporte_o_None). Si el reporte completo entra en el enlace
-    se manda entero; si no, se guarda como .txt en `carpeta` y el email lleva un resumen
-    que pide adjuntar el archivo.
+    via : 'mailto' (programa de correo) o 'gmail' (Gmail en el navegador)
+    Devuelve (url, ruta_reporte_o_None). Si el reporte completo entra en el enlace se
+    manda entero; si no, se guarda como .txt en `carpeta` y el email lleva un resumen que
+    pide adjuntar el archivo.
     """
+    enlace = ENLACES[via]
     asunto = textos.t('reporte.asunto', tecnica=(contexto or {}).get('tecnica', '-'))
-    url = enlace_mailto(destino, asunto, texto_reporte)
+    url = enlace(destino, asunto, texto_reporte)
     if len(url) <= LARGO_MAXIMO_MAILTO:
         return url, None
     ruta = guardar_reporte(texto_reporte, carpeta)
     cuerpo = resumen_reporte(textos, tipo, descripcion, contexto, ruta)
-    url = enlace_mailto(destino, asunto, cuerpo)
+    url = enlace(destino, asunto, cuerpo)
     if len(url) > LARGO_MAXIMO_MAILTO:         # resumen todavía largo: se corta la descripción
         url = url[:LARGO_MAXIMO_MAILTO]
         while '%' in url[-3:]:                 # no cortar en medio de un %XX

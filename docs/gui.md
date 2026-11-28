@@ -92,10 +92,15 @@ traceback) and **Report this error**.
 *the result looks wrong (no error)*. It attaches, editable before sending: technique and
 parameters, input and output paths, traceback, console output of the last run, versions
 of fmrtoolkit (and git commit), Python, numpy, scipy, sympy, matplotlib and the operating
-system. *Open email to send* opens the user's email program with a `mailto:` link; nothing
-is sent automatically and no password is stored. If the report is too long for a link,
-the full report is saved as `reporte_fmrtoolkit_<date>.txt` in the output folder and the
-email asks to attach it.
+system. Two ways to send it, both with the message already written:
+
+- **Send with Gmail**: opens the Gmail *Compose* window in the web browser (sign in if
+  needed).
+- **Email program (Outlook…)**: opens the default email program with a `mailto:` link.
+
+Nothing is sent automatically and no password is stored: the user checks the message and
+presses *Send*. If the report is too long for a link, the full report is saved as
+`reporte_fmrtoolkit_<date>.txt` in the output folder and the email asks to attach it.
 
 The destination address is `CORREO_REPORTES` in `fmrtoolkit/gui/configuracion.py`.
 

@@ -104,6 +104,27 @@ class TestReporte(unittest.TestCase):
         cuerpo = url.split('&body=')[1]
         self.assertEqual(unquote(cuerpo), 'línea 1\nlínea 2 & ?=')
 
+    def test_enlace_gmail(self):
+        from urllib.parse import parse_qs, urlparse
+        url = reporte.enlace_gmail('a@b.com', 'Asunto & más', 'línea 1\nlínea 2 & ?=')
+        partes = urlparse(url)
+        self.assertEqual(partes.netloc, 'mail.google.com')
+        datos = parse_qs(partes.query)
+        self.assertEqual(datos['view'], ['cm'])
+        self.assertEqual(datos['to'], ['a@b.com'])
+        self.assertEqual(datos['su'], ['Asunto & más'])
+        self.assertEqual(datos['body'], ['línea 1\nlínea 2 & ?='])
+        self.assertNotIn(' ', url)
+
+    def test_reporte_largo_por_gmail_se_guarda_y_resume(self):
+        texto = 'x' * 5000
+        url, ruta = reporte.preparar_envio(self.textos, 'a@b.com', 'error', 'desc', self.contexto,
+                                           texto, self.tmp.name, via='gmail')
+        self.assertTrue(url.startswith('https://mail.google.com/mail/?'))
+        self.assertIsNotNone(ruta)
+        self.assertLessEqual(len(url), reporte.LARGO_MAXIMO_MAILTO)
+        self.assertIn(ruta.name, unquote(url))
+
     def test_reporte_corto_va_entero(self):
         texto = 'reporte corto'
         url, ruta = reporte.preparar_envio(self.textos, 'a@b.com', 'resultado', 'x', self.contexto,

@@ -1,6 +1,7 @@
 """Diálogos: error de ejecución, reporte de problemas y registro de la última ejecución."""
 
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import messagebox, scrolledtext, ttk
 
@@ -95,20 +96,25 @@ class DialogoReporte(tk.Toplevel):
         botones.pack(fill='x', pady=(10, 0))
         ttk.Label(botones, text=configuracion.CORREO_REPORTES, foreground='#777777').pack(side='left')
         ttk.Button(botones, text=t('reporte.cancelar'), command=self.destroy).pack(side='right')
-        ttk.Button(botones, text=t('reporte.enviar'), command=self._enviar).pack(side='right', padx=6)
+        ttk.Button(botones, text=t('reporte.enviar'),
+                   command=lambda: self._enviar('mailto')).pack(side='right', padx=6)
+        ttk.Button(botones, text=t('reporte.enviar_gmail'),
+                   command=lambda: self._enviar('gmail')).pack(side='right')
         _centrar(self, padre)
         self.descripcion.focus_set()
 
-    def _enviar(self):
+    def _enviar(self, via):
+        """via: 'gmail' (navegador) o 'mailto' (programa de correo predeterminado)."""
         t = self.textos.t
         tipo = self.var_tipo.get()
         descripcion = self.descripcion.get('1.0', 'end').strip()
         texto = reporte.encabezado_reporte(self.textos, tipo, descripcion) + self.info.get('1.0', 'end')
         url, ruta = reporte.preparar_envio(self.textos, configuracion.CORREO_REPORTES, tipo, descripcion,
-                                           self.contexto, texto, self.carpeta_reportes)
-        if abrir_con_sistema(url):
+                                           self.contexto, texto, self.carpeta_reportes, via=via)
+        abierto = webbrowser.open(url) if via == 'gmail' else abrir_con_sistema(url)
+        if abierto:
             if ruta is None:
-                messagebox.showinfo(t('reporte.titulo_dialogo'), t('reporte.enviado'), parent=self)
+                messagebox.showinfo(t('reporte.titulo_dialogo'), t(f'reporte.enviado_{via}'), parent=self)
             else:
                 messagebox.showinfo(t('reporte.titulo_dialogo'),
                                     t('reporte.enviado_con_archivo', ruta=ruta), parent=self)
