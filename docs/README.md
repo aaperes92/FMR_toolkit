@@ -27,6 +27,7 @@ calculation chain (free energy → equilibrium → Smit–Beljers matrix → fre
 | [`theory.bilayer`](theory/bilayer.md) | `variacion_angular_ip_bicapa`, `campo_resonancia` | In-plane angular dependence of Hr for the two modes of a coupled bilayer |
 | [`theory.dispersion`](theory/dispersion.md) | `dispersion_1capa`, `dispersion_2capas` | Frequency vs field (dispersion relations) |
 | [`theory.eigenvectors`](theory/eigenvectors.md) | `autovectores_1capa`, `autovectores_bicapa` | Precession of M at resonance: dynamic components, ellipses, GIF |
+| [`theory.spin_waves`](theory/spin_waves.md) | `frecuencia_vs_campo_sw`, `frecuencia_vs_k` | Spin-wave dispersion of a thin film: f vs H and f vs k, modes n = 0, 1, 2… |
 
 ## Graphical interface
 

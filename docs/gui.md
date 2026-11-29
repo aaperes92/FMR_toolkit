@@ -39,14 +39,32 @@ written there.
 | Fit 0 → +H | [`fit_positive.ajustar_carpeta`](experiment/fit_positive.md) | folder with spectra |
 | Fit −H → +H | [`fit_bipolar.ajustar_carpeta`](experiment/fit_bipolar.md) | folder with spectra |
 | Broadband | [`broadband.ajustar_banda_ancha`](experiment/broadband.md) | `output_*.txt` |
-| In-plane angular · single layer | [`variacion_angular_ip`](theory/single_layer.md) | `output_*.txt` |
-| Out-of-plane angular · single layer | [`variacion_angular_op`](theory/single_layer.md) | `output_*.txt` |
-| In-plane angular · bilayer | [`variacion_angular_ip_bicapa`](theory/bilayer.md) | `output_*.txt` |
+| In-plane angular · single layer | [`variacion_angular_ip`](theory/single_layer.md) | `output_*.txt` (optional) |
+| Out-of-plane angular · single layer | [`variacion_angular_op`](theory/single_layer.md) | `output_*.txt` (optional) |
+| In-plane angular · bilayer | [`variacion_angular_ip_bicapa`](theory/bilayer.md) | `output_*.txt` (optional) |
 | Dispersion (single layer / two layers) | [`dispersion_1capa`, `dispersion_2capas`](theory/dispersion.md) | none |
 | Eigenvectors (single layer / bilayer) | [`autovectores_1capa`, `autovectores_bicapa`](theory/eigenvectors.md) | none |
+| Spin waves (f vs H / f vs k) | [`frecuencia_vs_campo_sw`, `frecuencia_vs_k`](theory/spin_waves.md) | none |
 
 Dispersion and eigenvectors have a selector at the top of the form to choose between the
-single-layer and the two-layer function.
+single-layer and the two-layer function; spin waves, between f vs H (surface waves) and
+f vs k (surface and backward volume waves).
+
+### Theory angular variations without a file
+
+In the three theory angular variations the input file is **optional**. With a file, the
+field range of the simulation comes from the measured Hr ± the field margin, and the
+experimental points are plotted with the theory, as before. Without a file (leave it empty,
+or clear it with **✕**), only the theory is calculated, in the range given by
+*Minimum field* – *Maximum field* (group *Field*). These two fields are required only when
+there is no file. If at some angle the resonance falls outside that range, the calculation
+stops with an error asking to change the range.
+
+### Spin-wave modes
+
+In the spin-wave forms the modes to show are chosen with the checkboxes **n = 0, 1, 2, 3**
+(any combination, at least one). Each checked mode is a curve in the plot and a column in
+the output `.txt`.
 
 ### Units in the form
 
@@ -57,6 +75,8 @@ convenient to type and are converted before calling the function:
 |---|---|---|
 | Frequency (theory) | **GHz** | Hz |
 | Thickness | **nm** | cm |
+| Exchange stiffness A (spin waves) | **pJ/m** | erg/cm (1 pJ/m = 10⁻⁷ erg/cm) |
+| Wave vector k (spin waves) | **µm⁻¹** | cm⁻¹ |
 
 Decimal comma or point are both accepted (`9,76` or `9.76`). Lists are typed separated by
 commas: Hr columns `1, 3`, g range `2.0, 2.2`, extensions `.dat, .txt`.
