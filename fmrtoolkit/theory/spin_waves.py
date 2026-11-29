@@ -222,7 +222,6 @@ def _mostrar_o_cerrar(fig, graficar, figuras):
 
 
 if __name__ == '__main__':
-    # se ejecuta solo si corrés el archivo directamente, no cuando se importa
     carpeta = os.path.dirname(os.path.realpath(__file__))
     frecuencia_vs_campo_sw(carpeta=carpeta)
     # frecuencia_vs_k(carpeta=carpeta)
