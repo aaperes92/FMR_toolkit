@@ -33,14 +33,17 @@
     "angular_op": {"nombre": "Var. angular fuera del plano · 1 capa", "descripcion": "Hr teórico con el campo rotando fuera del plano (0° = en el plano, 90° = normal), comparado con una serie angular medida. Capa sin anisotropía en el plano."},
     "angular_bicapa": {"nombre": "Var. angular en el plano · bicapa", "descripcion": "Hr de los modos acústico y óptico de una bicapa acoplada en función del ángulo del campo en el plano, comparado con una serie angular medida."},
     "dispersion": {"nombre": "Dispersión", "descripcion": "Relación de dispersión f(H) para un ángulo del campo fijo. No necesita datos medidos."},
-    "autovectores": {"nombre": "Autovectores", "descripcion": "Precesión de M en la resonancia: componentes dinámicas en el tiempo, elipses de precesión y un GIF animado. No necesita datos medidos."}
+    "autovectores": {"nombre": "Autovectores", "descripcion": "Precesión de M en la resonancia: componentes dinámicas en el tiempo, elipses de precesión y un GIF animado. No necesita datos medidos."},
+    "ondas_espin": {"nombre": "Ondas de espín", "descripcion": "Relaciones de dispersión de ondas de espín en una película magnetizada en el plano (Kalinikos-Slavin): modo de superficie (SW) f vs H a k fijo, o SW y modo de volumen hacia atrás (BVW) f vs k a campo fijo. No necesita datos medidos."}
   },
   "variantes": {
     "titulo": "Sistema:",
     "1capa": "1 capa",
     "2capas": "2 capas",
     "bicapa": "Bicapa",
-    "unica": ""
+    "unica": "",
+    "f_vs_H": "f vs H (SW)",
+    "f_vs_k": "f vs k (SW y BVW)"
   },
   "entrada": {
     "titulo": "Entrada",
@@ -52,7 +55,10 @@
     "elegir_carpeta": "Elegí la carpeta con los espectros",
     "elegir_archivo": "Elegí el archivo de resultados",
     "filtro_output": "Resultados (output_*.txt)",
-    "filtro_todos": "Todos los archivos"
+    "filtro_todos": "Todos los archivos",
+    "opcional": "(opcional)",
+    "quitar": "Quitar el archivo y calcular solo la teoría",
+    "ayuda_opcional": "Sin archivo se calcula solo la teoría, en el rango «Campo mínimo» – «Campo máximo» (grupo Campo). Con archivo, el rango sale de los datos ± el margen de campo."
   },
   "formulario": {
     "restaurar": "Restaurar valores por defecto",
@@ -120,18 +126,35 @@
     "campo_max": {"etiqueta": "Campo máximo", "ayuda": "Último campo de la grilla (no incluido)."},
     "h_rf": {"etiqueta": "Campo de microondas", "ayuda": "Amplitud del campo de microondas que excita la precesión. La respuesta es lineal en h_rf."},
     "guardar_gif": {"etiqueta": "Guardar GIF", "ayuda": "Genera la animación de la precesión (tarda unos segundos más)."},
-    "n_tiempos": {"etiqueta": "Instantes por período", "ayuda": "Cantidad de instantes en un período de precesión, incluyendo t = 0 y t = T."}
+    "n_tiempos": {"etiqueta": "Instantes por período", "ayuda": "Cantidad de instantes en un período de precesión, incluyendo t = 0 y t = T."},
+    "A_ex": {"etiqueta": "Intercambio A", "ayuda": "Constante de intercambio. Se escribe en pJ/m y se pasa a erg/cm antes de llamar a la función (1 pJ/m = 10⁻⁷ erg/cm). YIG ≈ 3.7, Py ≈ 11–13.", "formula": "λ² = 2A/(μ0 M_s²)"},
+    "espesor": {"etiqueta": "Espesor", "ayuda": "Espesor de la película. Se escribe en nm y se pasa a cm antes de llamar a la función."},
+    "Q": {"etiqueta": "Anisotropía perpendicular Q", "ayuda": "Anisotropía perpendicular como fracción de 4πM_s (0 = sin anisotropía). Reduce la magnetización efectiva.", "formula": "M_eff = M_s (1 − Q)"},
+    "k": {"etiqueta": "Número de onda k", "ayuda": "Número de onda de la onda de espín. Se escribe en µm⁻¹ y se pasa a cm⁻¹ antes de llamar a la función.", "formula": "k = 2π/λ"},
+    "modos": {"etiqueta": "Modos", "ayuda": "Modos de espesor que se calculan y grafican (n = 0 es el modo uniforme en el espesor). Elegí uno o varios."},
+    "campo": {"etiqueta": "Campo aplicado", "ayuda": "Campo aplicado en el plano, a lo largo de M."},
+    "k_min": {"etiqueta": "k mínimo", "ayuda": "Primer número de onda. Se escribe en µm⁻¹."},
+    "k_max": {"etiqueta": "k máximo", "ayuda": "Último número de onda. Se escribe en µm⁻¹."},
+    "n_puntos": {"etiqueta": "Puntos en k", "ayuda": "Cantidad de valores de k entre k mínimo y k máximo."}
   },
   "parametros_tecnica": {
+    "angular_ip": {
+      "campo_min": {"etiqueta": "Campo mínimo (sin archivo)", "ayuda": "Primer campo de la simulación. Se usa SOLO si no se elige archivo de entrada; con archivo se ignora (el rango sale de los datos ± el margen)."},
+      "campo_max": {"etiqueta": "Campo máximo (sin archivo)", "ayuda": "Último campo de la simulación. Se usa SOLO si no se elige archivo de entrada. Si en algún ángulo la resonancia no cae en el rango, el cálculo da error."}
+    },
     "broadband": {
       "col_Hr": {"ayuda": "Número de columna con Hr. Para output_1peak.txt / output_2peak.txt es 1 (línea 1); para output_bipolar.txt usá 5 (Hr medio)."},
       "col_ancho": {"ayuda": "Número de columna con el ancho pico a pico. output_1peak.txt: 2. output_bipolar.txt: 2 (rama negativa) o 4 (rama positiva)."}
     },
     "angular_op": {
+      "campo_min": {"etiqueta": "Campo mínimo (sin archivo)", "ayuda": "Primer campo de la simulación. Se usa SOLO si no se elige archivo de entrada; con archivo se ignora (el rango sale de los datos ± el margen)."},
+      "campo_max": {"etiqueta": "Campo máximo (sin archivo)", "ayuda": "Último campo de la simulación. Se usa SOLO si no se elige archivo de entrada. Si en algún ángulo la resonancia no cae en el rango, el cálculo da error."},
       "magn": {"etiqueta": "M_eff", "ayuda": "Magnetización efectiva (la capa no tiene anisotropía en el plano: la anisotropía perpendicular queda incluida en M_eff)."},
       "margen_campo": {"aviso": "Tiene que ser mayor que el paso de campo."}
     },
     "angular_bicapa": {
+      "campo_min": {"etiqueta": "Campo mínimo (sin archivo)", "ayuda": "Primer campo de la simulación. Se usa SOLO si no se elige archivo de entrada; con archivo se ignora (el rango sale de los datos ± el margen)."},
+      "campo_max": {"etiqueta": "Campo máximo (sin archivo)", "ayuda": "Último campo de la simulación. Se usa SOLO si no se elige archivo de entrada. Si en algún ángulo la resonancia no cae en el rango, el cálculo da error."},
       "col_Hr": {"etiqueta": "Columnas de Hr", "ayuda": "Columna, o lista de columnas separadas por coma, con el Hr experimental que se grafica. Para output_2peak.txt: 1, 3 (las dos líneas)."}
     },
     "dispersion": {
@@ -156,7 +179,10 @@
     "mayor_que_maximo": "No puede ser mayor que {maximo}.",
     "campo_min_max": "El campo mínimo tiene que ser menor que el campo máximo.",
     "ang_inicio_fin": "El ángulo final no puede ser menor que el inicial.",
-    "margen_paso": "El margen de campo tiene que ser mayor que el paso de campo."
+    "margen_paso": "El margen de campo tiene que ser mayor que el paso de campo.",
+    "modos_vacio": "Elegí al menos un modo.",
+    "k_min_max": "k mínimo tiene que ser menor que k máximo.",
+    "requerido_sin_entrada": "Sin archivo de entrada este campo es obligatorio."
   },
   "ejecucion": {
     "listo": "Listo en {segundos:.1f} s.",

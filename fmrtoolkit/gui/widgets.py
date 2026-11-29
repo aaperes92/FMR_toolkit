@@ -105,8 +105,8 @@ class IconoInfo(ttk.Label):
 
 class CampoParametro:
     """Etiqueta "nombre (unidad)" + control + ícono ⓘ + mensaje de error, en una fila
-    de una grilla. El control depende del tipo: Checkbutton (bool), Combobox (opcion)
-    o Entry (el resto)."""
+    de una grilla. El control depende del tipo: Checkbutton (bool), Combobox (opcion),
+    una fila de casillas (modos) o Entry (el resto)."""
 
     def __init__(self, padre, fila, parametro, etiqueta, tooltip, al_cambiar, textos):
         self.parametro = parametro
@@ -115,9 +115,18 @@ class CampoParametro:
         self.label = ttk.Label(padre, text=etiqueta + unidad)
         self.label.grid(row=2 * fila, column=0, sticky='w', padx=(4, 8), pady=(3, 0))
 
+        self.casillas = {}
         if parametro.tipo == 'bool':
             self.variable = tk.BooleanVar()
             self.control = ttk.Checkbutton(padre, variable=self.variable)
+        elif parametro.tipo == 'modos':                   # una casilla por modo: n=0, n=1, ...
+            self.variable = None
+            self.control = ttk.Frame(padre)
+            for opcion in parametro.opciones:
+                var = tk.BooleanVar()
+                ttk.Checkbutton(self.control, text=f'n = {opcion}', variable=var).pack(side='left', padx=(0, 8))
+                var.trace_add('write', lambda *_: al_cambiar())
+                self.casillas[opcion] = var
         elif parametro.tipo == 'opcion':
             self.variable = tk.StringVar()
             self.control = ttk.Combobox(padre, textvariable=self.variable, width=12, state='readonly',
@@ -132,16 +141,28 @@ class CampoParametro:
         self.error = ttk.Label(padre, text='', foreground=COLOR_ERROR, wraplength=300)
         self.error.grid(row=2 * fila + 1, column=0, columnspan=3, sticky='w', padx=4)
         self.error.grid_remove()
-        self.variable.trace_add('write', lambda *_: al_cambiar())
+        if self.variable is not None:
+            self.variable.trace_add('write', lambda *_: al_cambiar())
 
     def obtener(self):
-        """Texto del campo (o bool, para tipo 'bool')."""
+        """Texto del campo (bool para 'bool'; lista de modos tildados para 'modos')."""
+        if self.parametro.tipo == 'modos':
+            return [opcion for opcion, var in self.casillas.items() if var.get()]
         if self.parametro.tipo == 'bool':
             return bool(self.variable.get())
         return self.variable.get()
 
     def poner(self, valor):
-        if self.parametro.tipo == 'bool':
+        if self.parametro.tipo == 'modos':
+            if isinstance(valor, str):
+                elegidos = {int(p) for p in valor.replace(',', ' ').split() if p.strip().isdigit()}
+            elif isinstance(valor, (list, tuple)):
+                elegidos = {int(v) for v in valor}
+            else:
+                elegidos = {int(valor)}
+            for opcion, var in self.casillas.items():
+                var.set(opcion in elegidos)
+        elif self.parametro.tipo == 'bool':
             self.variable.set(bool(valor))
         else:
             self.variable.set('' if valor is None else str(valor))

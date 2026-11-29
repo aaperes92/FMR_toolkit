@@ -33,14 +33,17 @@
     "angular_op": {"nombre": "Out-of-plane angular · single layer", "descripcion": "Theoretical Hr with the field rotating out of plane (0° = in plane, 90° = normal), compared with a measured angular series. Layer without in-plane anisotropy."},
     "angular_bicapa": {"nombre": "In-plane angular · bilayer", "descripcion": "Hr of the acoustic and optical modes of a coupled bilayer vs in-plane field angle, compared with a measured angular series."},
     "dispersion": {"nombre": "Dispersion", "descripcion": "Dispersion relation f(H) at a fixed field angle. No measured data needed."},
-    "autovectores": {"nombre": "Eigenvectors", "descripcion": "Precession of M at resonance: dynamic components vs time, precession ellipses and an animated GIF. No measured data needed."}
+    "autovectores": {"nombre": "Eigenvectors", "descripcion": "Precession of M at resonance: dynamic components vs time, precession ellipses and an animated GIF. No measured data needed."},
+    "ondas_espin": {"nombre": "Spin waves", "descripcion": "Spin-wave dispersion of an in-plane magnetised film (Kalinikos-Slavin): surface mode (SW) f vs H at fixed k, or SW and backward volume mode (BVW) f vs k at fixed field. No measured data needed."}
   },
   "variantes": {
     "titulo": "System:",
     "1capa": "Single layer",
     "2capas": "Two layers",
     "bicapa": "Bilayer",
-    "unica": ""
+    "unica": "",
+    "f_vs_H": "f vs H (SW)",
+    "f_vs_k": "f vs k (SW and BVW)"
   },
   "entrada": {
     "titulo": "Input",
@@ -52,7 +55,10 @@
     "elegir_carpeta": "Choose the folder with the spectra",
     "elegir_archivo": "Choose the results file",
     "filtro_output": "Results (output_*.txt)",
-    "filtro_todos": "All files"
+    "filtro_todos": "All files",
+    "opcional": "(optional)",
+    "quitar": "Remove the file and compute only the theory",
+    "ayuda_opcional": "Without a file only the theory is computed, in the range “Minimum field” – “Maximum field” (Field group). With a file, the range comes from the data ± the field margin."
   },
   "formulario": {
     "restaurar": "Restore defaults",
@@ -120,18 +126,35 @@
     "campo_max": {"etiqueta": "Maximum field", "ayuda": "Last field of the grid (not included)."},
     "h_rf": {"etiqueta": "Microwave field", "ayuda": "Amplitude of the microwave field that drives the precession. The response is linear in h_rf."},
     "guardar_gif": {"etiqueta": "Save GIF", "ayuda": "Creates the animation of the precession (takes a few more seconds)."},
-    "n_tiempos": {"etiqueta": "Time points per period", "ayuda": "Number of time points in one precession period, including t = 0 and t = T."}
+    "n_tiempos": {"etiqueta": "Time points per period", "ayuda": "Number of time points in one precession period, including t = 0 and t = T."},
+    "A_ex": {"etiqueta": "Exchange A", "ayuda": "Exchange constant. Entered in pJ/m and converted to erg/cm before calling the function (1 pJ/m = 10⁻⁷ erg/cm). YIG ≈ 3.7, Py ≈ 11–13.", "formula": "λ² = 2A/(μ0 M_s²)"},
+    "espesor": {"etiqueta": "Thickness", "ayuda": "Film thickness. Entered in nm and converted to cm before calling the function."},
+    "Q": {"etiqueta": "Perpendicular anisotropy Q", "ayuda": "Perpendicular anisotropy as a fraction of 4πM_s (0 = no anisotropy). It reduces the effective magnetisation.", "formula": "M_eff = M_s (1 − Q)"},
+    "k": {"etiqueta": "Wave number k", "ayuda": "Spin-wave wave number. Entered in µm⁻¹ and converted to cm⁻¹ before calling the function.", "formula": "k = 2π/λ"},
+    "modos": {"etiqueta": "Modes", "ayuda": "Thickness modes that are computed and plotted (n = 0 is uniform across the thickness). Choose one or several."},
+    "campo": {"etiqueta": "Applied field", "ayuda": "In-plane applied field, along M."},
+    "k_min": {"etiqueta": "Minimum k", "ayuda": "First wave number. Entered in µm⁻¹."},
+    "k_max": {"etiqueta": "Maximum k", "ayuda": "Last wave number. Entered in µm⁻¹."},
+    "n_puntos": {"etiqueta": "Points in k", "ayuda": "Number of k values between minimum and maximum k."}
   },
   "parametros_tecnica": {
+    "angular_ip": {
+      "campo_min": {"etiqueta": "Minimum field (no file)", "ayuda": "First field of the simulation. Used ONLY when no input file is chosen; ignored with a file (the range comes from the data ± the margin)."},
+      "campo_max": {"etiqueta": "Maximum field (no file)", "ayuda": "Last field of the simulation. Used ONLY when no input file is chosen. If at some angle the resonance is outside the range, the calculation stops with an error."}
+    },
     "broadband": {
       "col_Hr": {"ayuda": "Column number of Hr. For output_1peak.txt / output_2peak.txt it is 1 (line 1); for output_bipolar.txt use 5 (mean Hr)."},
       "col_ancho": {"ayuda": "Column number of the peak-to-peak width. output_1peak.txt: 2. output_bipolar.txt: 2 (negative branch) or 4 (positive branch)."}
     },
     "angular_op": {
+      "campo_min": {"etiqueta": "Minimum field (no file)", "ayuda": "First field of the simulation. Used ONLY when no input file is chosen; ignored with a file (the range comes from the data ± the margin)."},
+      "campo_max": {"etiqueta": "Maximum field (no file)", "ayuda": "Last field of the simulation. Used ONLY when no input file is chosen. If at some angle the resonance is outside the range, the calculation stops with an error."},
       "magn": {"etiqueta": "M_eff", "ayuda": "Effective magnetisation (the layer has no in-plane anisotropy: the perpendicular anisotropy is included in M_eff)."},
       "margen_campo": {"aviso": "It must be larger than the field step."}
     },
     "angular_bicapa": {
+      "campo_min": {"etiqueta": "Minimum field (no file)", "ayuda": "First field of the simulation. Used ONLY when no input file is chosen; ignored with a file (the range comes from the data ± the margin)."},
+      "campo_max": {"etiqueta": "Maximum field (no file)", "ayuda": "Last field of the simulation. Used ONLY when no input file is chosen. If at some angle the resonance is outside the range, the calculation stops with an error."},
       "col_Hr": {"etiqueta": "Hr columns", "ayuda": "Column, or list of columns separated by commas, with the experimental Hr to plot. For output_2peak.txt: 1, 3 (both lines)."}
     },
     "dispersion": {
@@ -156,7 +179,10 @@
     "mayor_que_maximo": "It cannot be larger than {maximo}.",
     "campo_min_max": "The minimum field must be smaller than the maximum field.",
     "ang_inicio_fin": "The end angle cannot be smaller than the start angle.",
-    "margen_paso": "The field margin must be larger than the field step."
+    "margen_paso": "The field margin must be larger than the field step.",
+    "modos_vacio": "Choose at least one mode.",
+    "k_min_max": "Minimum k must be smaller than maximum k.",
+    "requerido_sin_entrada": "Without an input file this field is required."
   },
   "ejecucion": {
     "listo": "Done in {segundos:.1f} s.",

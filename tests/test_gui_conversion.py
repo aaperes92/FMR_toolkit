@@ -89,6 +89,25 @@ class TestLectura(unittest.TestCase):
             cv.leer_texto('3', p)
         self.assertEqual(e.exception.clave, 'opcion_invalida')
 
+    def test_modos_casillas(self):
+        p = Parametro('modos', 'simulacion', tipo='modos', opciones=(0, 1, 2, 3))
+        self.assertEqual(cv.leer_texto([2, 0], p), [0, 2])
+        self.assertEqual(cv.leer_texto('0, 1', p), [0, 1])          # como queda en la configuración
+        for valor, clave in (([], 'modos_vacio'), ([5], 'opcion_invalida')):
+            with self.subTest(valor=valor):
+                with self.assertRaises(ErrorValidacion) as e:
+                    cv.leer_texto(valor, p)
+                self.assertEqual(e.exception.clave, clave)
+        self.assertEqual(cv.texto_por_defecto(p, (0, 1, 2)), [0, 1, 2])
+        self.assertEqual(cv.texto_por_defecto(p, 0), [0])
+
+    def test_campo_opcional_vacio_es_none(self):
+        p = Parametro('campo_min', 'campo', unidad='Oe', opcional=True, minimo=0)
+        self.assertIsNone(cv.leer_texto('  ', p))
+        self.assertEqual(cv.leer_texto('100', p), 100)
+        self.assertEqual(cv.texto_por_defecto(p, None), '')
+        self.assertIsNone(cv.a_funcion(None, FREC))
+
     def test_extensiones(self):
         p = Parametro('extensiones', 'datos', tipo='extensiones')
         self.assertEqual(cv.leer_texto('.dat, txt', p), ('.dat', '.txt'))
@@ -126,6 +145,27 @@ class TestValidacion(unittest.TestCase):
         self.assertEqual(errores, [])
         self.assertAlmostEqual(valores['frecuencia'], 24e9)
         self.assertAlmostEqual(valores['espesor_a'], 2.5e-6)
+
+    def test_unidades_ondas_de_espin(self):
+        """A en pJ/m -> erg/cm y k en µm⁻¹ -> cm⁻¹ al llamar a la función."""
+        v = tecnica('ondas_espin').variante('f_vs_H')
+        textos = self._textos_por_defecto(v)
+        self.assertEqual(textos['A_ex'], '11.8')
+        self.assertEqual(textos['espesor'], '280')
+        textos['A_ex'], textos['k'] = '3.7', '1'
+        valores, errores = cv.validar(v, textos)
+        self.assertEqual(errores, [])
+        self.assertAlmostEqual(valores['A_ex'], 3.7e-7)
+        self.assertAlmostEqual(valores['k'], 1e4)
+
+    def test_angular_sin_archivo_campos_vacios_validos(self):
+        """Los campos mín/máx de las variaciones angulares pueden quedar vacíos (se usan solo sin archivo)."""
+        v = tecnica('angular_ip').variante()
+        valores, errores = cv.validar(v, self._textos_por_defecto(v))
+        self.assertEqual(errores, [])
+        self.assertIsNone(valores['campo_min'])
+        self.assertTrue(v.entrada_opcional)
+        self.assertEqual(v.requiere_sin_entrada, ('campo_min', 'campo_max'))
 
     def test_advertencias(self):
         t = tecnica('broadband')

@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from fmrtoolkit.experiment import broadband, fit_bipolar, fit_positive
-from fmrtoolkit.theory import bilayer, dispersion, eigenvectors, single_layer
+from fmrtoolkit.theory import bilayer, dispersion, eigenvectors, single_layer, spin_waves
 
 # Orden de los grupos de campos en el formulario
 GRUPOS = ('datos', 'ajuste', 'material', 'anisotropia', 'campo', 'simulacion')
@@ -34,13 +34,15 @@ class Parametro:
     nombre    : nombre del parámetro en la firma de la función
     grupo     : uno de GRUPOS
     tipo      : 'real', 'entero', 'bool', 'opcion', 'columnas' (entero o lista "1, 3"),
-                'par' (dos reales "2.0, 2.2"), 'extensiones' (".dat, .txt")
+                'par' (dos reales "2.0, 2.2"), 'extensiones' (".dat, .txt"),
+                'modos' (casillas: lista de enteros elegidos entre `opciones`)
     unidad    : unidad que ve el usuario (puede diferir de la de la función)
     factor    : valor_funcion = valor_gui * factor  (GHz -> Hz: 1e9 ; nm -> cm: 1e-7)
     avanzado  : True -> va en el bloque plegable "Avanzado"
     opciones  : valores posibles si tipo == 'opcion'
     minimo, maximo : límites inclusivos en unidades de la GUI (None = sin límite)
     positivo  : True -> tiene que ser > 0
+    opcional  : True -> el campo puede quedar vacío y se pasa None a la función
     """
     nombre: str
     grupo: str
@@ -52,6 +54,7 @@ class Parametro:
     minimo: float = None
     maximo: float = None
     positivo: bool = False
+    opcional: bool = False
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,9 @@ class Variante:
 
     entrada        : None, 'carpeta' o 'archivo'
     param_entrada  : nombre del parámetro de la función que recibe la entrada
+    entrada_opcional : True -> se puede ejecutar sin elegir la entrada (la función recibe
+                     su valor por defecto, None). requiere_sin_entrada: parámetros que pasan
+                     a ser obligatorios cuando no se elige entrada
     filtro_archivo : patrón para el diálogo de archivos
     param_salida   : 'carpeta_salida' o 'carpeta'
     validaciones   : funciones extra valores -> lista de (clave_error, dict_formato)
@@ -80,6 +86,8 @@ class Variante:
     parametros: tuple
     entrada: str = None
     param_entrada: str = None
+    entrada_opcional: bool = False
+    requiere_sin_entrada: tuple = ()
     filtro_archivo: str = 'output_*.txt'
     param_salida: str = 'carpeta_salida'
     advertencias: tuple = ()
@@ -118,7 +126,8 @@ class Tecnica:
 
 def _rango_campos(v):
     errores = []
-    if 'campo_min' in v and 'campo_max' in v and not v['campo_min'] < v['campo_max']:
+    if v.get('campo_min') is not None and v.get('campo_max') is not None \
+            and not v['campo_min'] < v['campo_max']:
         errores.append(('campo_min_max', {}))
     return errores
 
@@ -128,6 +137,12 @@ def _rango_angulos(v):
     if 'ang_inicio' in v and 'ang_fin' in v and v['ang_fin'] < v['ang_inicio']:
         errores.append(('ang_inicio_fin', {}))
     return errores
+
+
+def _rango_k(v):
+    if not v['k_min'] < v['k_max']:
+        return [('k_min_max', {})]
+    return []
 
 
 def _margen_mayor_que_paso(v):
@@ -169,6 +184,19 @@ PASO_PHI_M = _P('paso_phi_M', 'simulacion', unidad='°', positivo=True, avanzado
 RANGO_CAMPOS = (_P('campo_min', 'campo', unidad='Oe', minimo=0),
                 _P('campo_max', 'campo', unidad='Oe', positivo=True),
                 _P('paso_campo', 'simulacion', unidad='Oe', positivo=True, avanzado=True))
+
+# Variaciones angulares: rango de campos que se usa solo si no se elige archivo
+CAMPOS_SIN_ARCHIVO = (_P('campo_min', 'campo', unidad='Oe', opcional=True, minimo=0),
+                      _P('campo_max', 'campo', unidad='Oe', opcional=True, positivo=True))
+ANGULAR_OPCIONAL = dict(entrada='archivo', param_entrada='archivo', entrada_opcional=True,
+                        requiere_sin_entrada=('campo_min', 'campo_max'))
+
+# Ondas de espín: A en pJ/m (la función recibe erg/cm) y k en µm⁻¹ (la función recibe cm⁻¹)
+SW_MATERIAL = (_P('magn', 'material', unidad='emu/cm³', positivo=True),
+               _P('A_ex', 'material', unidad='pJ/m', factor=1e-7, positivo=True),
+               _P('espesor', 'material', unidad='nm', factor=1e-7, positivo=True),
+               G, _P('Q', 'anisotropia'))
+MODOS = _P('modos', 'simulacion', tipo='modos', opciones=(0, 1, 2, 3))
 
 BICAPA_MATERIAL = (_P('magn_a', 'material', unidad='emu/cm³', positivo=True),
                    _P('magn_b', 'material', unidad='emu/cm³', positivo=True),
@@ -218,28 +246,26 @@ TECNICAS = (
 
     # ---------------- TEORÍA ----------------
     Tecnica('angular_ip', 'teoria', doc='theory/single_layer.md', variantes=(
-        Variante('unica', single_layer.variacion_angular_ip,
-                 entrada='archivo', param_entrada='archivo',
+        Variante('unica', single_layer.variacion_angular_ip, **ANGULAR_OPCIONAL,
                  parametros=(COL_ANGULO, _P('col_Hr', 'datos', tipo='entero', minimo=1), DEFASAJE,
                              MAGN, G, HU, HC, ANG_U, FRECUENCIA, *ANGULOS_BARRIDO,
-                             *MARGEN_Y_PASO, PASO_PHI_M),
+                             *CAMPOS_SIN_ARCHIVO, *MARGEN_Y_PASO, PASO_PHI_M),
                  advertencias=(Advertencia('rango_ip'), SOBRESCRIBE),
                  validaciones=(_rango_angulos,)),)),
 
     Tecnica('angular_op', 'teoria', doc='theory/single_layer.md', variantes=(
-        Variante('unica', single_layer.variacion_angular_op,
-                 entrada='archivo', param_entrada='archivo',
+        Variante('unica', single_layer.variacion_angular_op, **ANGULAR_OPCIONAL,
                  parametros=(COL_ANGULO, _P('col_Hr', 'datos', tipo='entero', minimo=1), DEFASAJE,
-                             MAGN, G, FRECUENCIA, *ANGULOS_BARRIDO, *MARGEN_Y_PASO, PASO_PHI_M),
+                             MAGN, G, FRECUENCIA, *ANGULOS_BARRIDO, *CAMPOS_SIN_ARCHIVO,
+                             *MARGEN_Y_PASO, PASO_PHI_M),
                  advertencias=(Advertencia('rango_ip'), SOBRESCRIBE),
                  validaciones=(_rango_angulos, _margen_mayor_que_paso)),)),
 
     Tecnica('angular_bicapa', 'teoria', doc='theory/bilayer.md', variantes=(
-        Variante('unica', bilayer.variacion_angular_ip_bicapa,
-                 entrada='archivo', param_entrada='archivo',
+        Variante('unica', bilayer.variacion_angular_ip_bicapa, **ANGULAR_OPCIONAL,
                  parametros=(COL_ANGULO, _P('col_Hr', 'datos', tipo='columnas'), DEFASAJE,
                              *BICAPA_MATERIAL, *BICAPA_ANISOTROPIA, FRECUENCIA, *ANGULOS_BARRIDO,
-                             *MARGEN_Y_PASO, PASO_PHI_M),
+                             *CAMPOS_SIN_ARCHIVO, *MARGEN_Y_PASO, PASO_PHI_M),
                  advertencias=(ACOPLE_NEGATIVO, SOBRESCRIBE),
                  validaciones=(_rango_angulos,)),)),
 
@@ -278,6 +304,27 @@ TECNICAS = (
                              PASO_PHI_M),
                  advertencias=(ACOPLE_NEGATIVO, SOBRESCRIBE),
                  validaciones=(_rango_campos,)),
+    )),
+
+    Tecnica('ondas_espin', 'teoria', doc='theory/spin_waves.md', variantes=(
+        Variante('f_vs_H', spin_waves.frecuencia_vs_campo_sw, param_salida='carpeta',
+                 parametros=(*SW_MATERIAL,
+                             _P('k', 'campo', unidad='µm⁻¹', factor=1e4, minimo=0),
+                             _P('campo_min', 'campo', unidad='Oe', minimo=0),
+                             _P('campo_max', 'campo', unidad='Oe', positivo=True),
+                             MODOS,
+                             _P('paso_campo', 'simulacion', unidad='Oe', positivo=True, avanzado=True)),
+                 advertencias=(SOBRESCRIBE,),
+                 validaciones=(_rango_campos,)),
+        Variante('f_vs_k', spin_waves.frecuencia_vs_k, param_salida='carpeta',
+                 parametros=(*SW_MATERIAL,
+                             _P('campo', 'campo', unidad='Oe', minimo=0),
+                             _P('k_min', 'campo', unidad='µm⁻¹', factor=1e4, minimo=0),
+                             _P('k_max', 'campo', unidad='µm⁻¹', factor=1e4, positivo=True),
+                             MODOS,
+                             _P('n_puntos', 'simulacion', tipo='entero', minimo=2, avanzado=True)),
+                 advertencias=(SOBRESCRIBE,),
+                 validaciones=(_rango_k,)),
     )),
 )
 

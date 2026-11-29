@@ -61,9 +61,25 @@ def _partes(texto):
 
 
 def leer_texto(texto, parametro):
-    """Convierte el texto de un campo en el valor en unidades de la GUI. Para 'bool' y
-    'opcion' el formulario ya entrega el valor (no texto)."""
+    """Convierte el texto de un campo en el valor en unidades de la GUI. Para 'bool',
+    'opcion' y 'modos' el formulario ya entrega el valor (no texto). Un campo opcional
+    vacío devuelve None."""
     tipo = parametro.tipo
+    if parametro.opcional and (texto is None or str(texto).strip() == ''):
+        return None
+    if tipo == 'modos':                          # casillas: lista de enteros elegidos
+        if isinstance(texto, str):
+            valores = [_entero(p) for p in _partes(texto)]
+        elif isinstance(texto, (list, tuple)):
+            valores = [int(v) for v in texto]
+        else:
+            valores = [int(texto)]
+        if not valores:
+            raise ErrorValidacion('modos_vacio')
+        fuera = [v for v in valores if parametro.opciones and v not in parametro.opciones]
+        if fuera:
+            raise ErrorValidacion('opcion_invalida', opciones=', '.join(map(str, parametro.opciones)))
+        return sorted(set(valores))
     if tipo == 'real':
         return _real(texto)
     if tipo == 'entero':
@@ -103,14 +119,14 @@ def leer_texto(texto, parametro):
 
 def a_funcion(valor_gui, parametro):
     """Valor en unidades de la GUI -> unidades de la función (GHz -> Hz, nm -> cm)."""
-    if parametro.factor == 1.0 or parametro.tipo != 'real':
+    if valor_gui is None or parametro.factor == 1.0 or parametro.tipo != 'real':
         return valor_gui
     return valor_gui * parametro.factor
 
 
 def a_gui(valor_funcion, parametro):
     """Valor en unidades de la función -> unidades de la GUI (Hz -> GHz, cm -> nm)."""
-    if parametro.factor == 1.0 or parametro.tipo != 'real':
+    if valor_funcion is None or parametro.factor == 1.0 or parametro.tipo != 'real':
         return valor_funcion
     return valor_funcion / parametro.factor
 
@@ -128,8 +144,12 @@ def formatear(valor):
 
 def texto_por_defecto(parametro, valor_funcion):
     """Lo que se escribe en el campo para el valor por defecto de la firma."""
+    if valor_funcion is None:
+        return ''
     if parametro.tipo in ('bool', 'opcion'):
         return valor_funcion
+    if parametro.tipo == 'modos':
+        return [int(v) for v in (valor_funcion if isinstance(valor_funcion, (list, tuple)) else [valor_funcion])]
     return formatear(a_gui(valor_funcion, parametro))
 
 
@@ -138,7 +158,7 @@ def texto_por_defecto(parametro, valor_funcion):
 # ==================================================
 
 def _limites(valor, p):
-    if p.tipo not in ('real', 'entero'):
+    if valor is None or p.tipo not in ('real', 'entero'):
         return
     if p.positivo and not valor > 0:
         raise ErrorValidacion('debe_ser_positivo')

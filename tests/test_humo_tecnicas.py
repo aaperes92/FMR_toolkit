@@ -71,12 +71,12 @@ class TestHumoTecnicas(unittest.TestCase):
         salida.mkdir(exist_ok=True)
         kwargs = {**variante.valores_por_defecto(), **cambios,
                   variante.param_salida: str(salida), 'graficar': False}
-        if variante.entrada:
+        if variante.entrada and entrada is not None:      # entrada opcional: sin archivo
             kwargs[variante.param_entrada] = str(self.base / entrada)
         resultado = ejecutar(variante.funcion, kwargs, str(salida))
         self.assertTrue(resultado.ok, resultado.traceback)
         self.assertGreater(len(resultado.figuras), 0)
-        self.assertGreater(len(resultado.archivos_nuevos), 0)
+        self.assertGreater(len(resultado.archivos_nuevos) + len(resultado.archivos_modificados), 0)
         for fig in resultado.figuras:
             plt.close(fig)
         return resultado
@@ -124,6 +124,28 @@ class TestHumoTecnicas(unittest.TestCase):
     def test_autovectores_1capa_kittel(self):
         r = self.correr('autovectores', '1capa', Hc=0, Hu=0, guardar_gif=False)
         self.assertAlmostEqual(r.valor['modo']['Hr'], _kittel_ip(1700, 2.088, 9.76e9), delta=0.5)
+
+    def test_angulares_sin_archivo(self):
+        r = self.correr('angular_ip', ang_fin=90, paso_ang=90, campo_min=3200, campo_max=4100)
+        self.assertAlmostEqual(r.valor[1][0], 3844.2, delta=1)
+        self.correr('angular_op', ang_fin=90, paso_ang=90, campo_min=500, campo_max=14000,
+                    paso_campo=20, paso_phi_M=0.5)
+        self.correr('angular_bicapa', ang_fin=90, paso_ang=90, campo_min=1000, campo_max=4500, paso_campo=50)
+
+    def test_angular_sin_archivo_ni_rango_da_error(self):
+        variante = tecnica('angular_ip').variante()
+        kwargs = {**variante.valores_por_defecto(), 'carpeta_salida': str(self.base), 'graficar': False}
+        kwargs.pop('archivo', None)
+        r = ejecutar(variante.funcion, kwargs, str(self.base))
+        self.assertFalse(r.ok)
+        self.assertIn('campo_min', str(r.excepcion))
+
+    def test_ondas_de_espin(self):
+        r = self.correr('ondas_espin', 'f_vs_H', modos=[0, 2])
+        self.assertEqual(sorted(r.valor['frecuencias']), [0, 2])
+        r = self.correr('ondas_espin', 'f_vs_k', modos=[1])
+        self.assertEqual(list(r.valor['SW']), [1])
+        self.assertEqual(list(r.valor['BVW']), [1])
 
     def test_autovectores_bicapa_con_gif(self):
         r = self.correr('autovectores', 'bicapa', frecuencia=15e9, campo_max=3000, guardar_gif=True)

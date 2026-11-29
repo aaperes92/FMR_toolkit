@@ -62,7 +62,7 @@ class TestEspecificaciones(unittest.TestCase):
                     self.assertIn(v.param_entrada, firma)
 
     def test_grupos_secciones_y_tipos_validos(self):
-        tipos = {'real', 'entero', 'bool', 'opcion', 'columnas', 'par', 'extensiones'}
+        tipos = {'real', 'entero', 'bool', 'opcion', 'columnas', 'par', 'extensiones', 'modos'}
         for t, v in _variantes():
             self.assertIn(t.seccion, SECCIONES)
             for p in v.parametros:
@@ -92,6 +92,8 @@ class TestEspecificaciones(unittest.TestCase):
                     if isinstance(esperado, float):
                         self.assertAlmostEqual(valores[p.nombre], esperado,
                                                delta=1e-12 * max(1, abs(esperado)))
+                    elif p.tipo == 'modos':              # la GUI arma una lista; la firma puede tener tupla
+                        self.assertEqual(list(valores[p.nombre]), list(esperado))
                     else:
                         self.assertEqual(valores[p.nombre], esperado)
 

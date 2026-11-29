@@ -241,7 +241,7 @@ class VentanaPrincipal(tk.Tk):
 
         variante = form.variante
         kwargs = dict(valores)
-        if variante.entrada:
+        if variante.entrada and form.entrada():     # entrada opcional vacía: la función usa su valor por defecto
             kwargs[variante.param_entrada] = form.entrada()
         kwargs[variante.param_salida] = carpeta
         kwargs['graficar'] = False

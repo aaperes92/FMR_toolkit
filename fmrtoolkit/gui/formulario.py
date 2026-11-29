@@ -112,11 +112,20 @@ class Formulario(ttk.Frame):
         if v.entrada is None:
             ttk.Label(self.marco_entrada, text=t('entrada.sin_entrada')).pack(anchor='w')
         else:
-            ttk.Label(self.marco_entrada, text=t(f'entrada.{v.entrada}')).pack(side='left')
-            entrada = ttk.Entry(self.marco_entrada, textvariable=self.var_entrada, state='readonly')
+            fila = ttk.Frame(self.marco_entrada)
+            fila.pack(fill='x')
+            etiqueta = t(f'entrada.{v.entrada}') + (' ' + t('entrada.opcional') if v.entrada_opcional else '')
+            ttk.Label(fila, text=etiqueta).pack(side='left')
+            entrada = ttk.Entry(fila, textvariable=self.var_entrada, state='readonly')
             entrada.pack(side='left', fill='x', expand=True, padx=6)
             Tooltip(entrada, lambda: self.var_entrada.get())
-            ttk.Button(self.marco_entrada, text=t('entrada.elegir'), command=self._elegir_entrada).pack(side='left')
+            ttk.Button(fila, text=t('entrada.elegir'), command=self._elegir_entrada).pack(side='left')
+            if v.entrada_opcional:            # se puede quitar el archivo y correr solo la teoría
+                boton = ttk.Button(fila, text='✕', width=3, command=self._quitar_entrada)
+                boton.pack(side='left', padx=(4, 0))
+                Tooltip(boton, lambda: t('entrada.quitar'))
+                ttk.Label(self.marco_entrada, text=t('entrada.ayuda_opcional'), style='Funcion.TLabel',
+                          wraplength=700, justify='left').pack(anchor='w', fill='x', pady=(4, 0))
 
         for hijo in self.scroll.interior.winfo_children():
             hijo.destroy()
@@ -213,6 +222,10 @@ class Formulario(ttk.Frame):
     def entrada(self):
         return self.var_entrada.get().strip()
 
+    def _quitar_entrada(self):
+        self.var_entrada.set('')
+        self.actualizar_avisos()
+
     # ==================================================
     # VALIDACIÓN
     # ==================================================
@@ -241,10 +254,18 @@ class Formulario(ttk.Frame):
                 mensajes.append(texto)
         if self.variante.entrada:
             ruta = self.entrada()
-            if not ruta:
+            if not ruta and not self.variante.entrada_opcional:
                 mensajes.insert(0, t(f'formulario.falta_entrada_{self.variante.entrada}'))
-            elif not os.path.exists(ruta):
+            elif ruta and not os.path.exists(ruta):
                 mensajes.insert(0, t('formulario.entrada_no_existe', ruta=ruta))
+            elif not ruta:
+                # Sin entrada: estos parámetros pasan a ser obligatorios (p. ej. campo_min/max)
+                for nombre in self.variante.requiere_sin_entrada:
+                    if nombre in valores and valores[nombre] is None:
+                        texto = t('errores.requerido_sin_entrada')
+                        self.campos[nombre].marcar_error(texto)
+                        etiqueta = self.textos.parametro(self.tecnica.id, nombre, 'etiqueta')
+                        mensajes.append(f'{etiqueta}: {texto}')
         self.lbl_errores.configure(
             text=(t('formulario.errores_texto') + '\n• ' + '\n• '.join(mensajes)) if mensajes else '')
         return valores, mensajes
