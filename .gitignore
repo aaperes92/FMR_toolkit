@@ -33,6 +33,7 @@ Thumbs.db
 *.pdf
 *.png
 *.gif
+*.jpg
 
 # experiment
 output_*.txt
