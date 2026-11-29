@@ -15,15 +15,37 @@ from sympy import lambdify, rad, re, symbols
 from fmrtoolkit.theory.free_energy import e_libre_IP_1L, e_libre_OP_1L
 
 
-def variacion_angular_ip(archivo,
+def _campos_sin_archivo(campo_min, campo_max, paso_campo):
+    """Grilla de campos cuando no hay archivo experimental (campo_max incluido)."""
+    if campo_min is None or campo_max is None:
+        raise ValueError('Sin archivo de entrada hay que indicar campo_min y campo_max (Oe).')
+    if not campo_min < campo_max:
+        raise ValueError(f'campo_min ({campo_min}) tiene que ser menor que campo_max ({campo_max}).')
+    return np.arange(campo_min, campo_max + paso_campo / 2, paso_campo)
+
+
+def _carpeta_resultados(archivo, carpeta_salida):
+    """Carpeta de salida: la indicada, la del archivo experimental o la actual."""
+    if carpeta_salida is not None:
+        carpeta = carpeta_salida
+    elif archivo is not None:
+        carpeta = os.path.dirname(os.path.abspath(archivo))
+    else:
+        carpeta = os.getcwd()
+    os.makedirs(carpeta, exist_ok=True)
+    return carpeta
+
+
+def variacion_angular_ip(archivo=None,
                          Hu=20, Hc=175, magn=1155, ang_u=45, g=2.09,
                          frecuencia=23.9e9,
                          col_angulo=0, col_Hr=1, defasaje_deg=12,
                          margen_campo=400, paso_campo=20,
                          ang_inicio=0, ang_fin=185, paso_ang=5,
-                         paso_phi_M=0.5, graficar=True, carpeta_salida=None, figuras=None):
+                         paso_phi_M=0.5, graficar=True, carpeta_salida=None, figuras=None,
+                         campo_min=None, campo_max=None):
     """
-    archivo       : output_*.txt de los ajustes de la variación angular experimental
+    archivo       : output_*.txt de los ajustes de la variación angular experimental (opcional)
     Hu, Hc        : campos de anisotropía uniaxial y cúbica (Oe)
     magn          : magnetización (emu/cm³)
     ang_u         : dirección del eje fácil uniaxial (grados)
@@ -37,7 +59,13 @@ def variacion_angular_ip(archivo,
     paso_phi_M    : paso en grados para buscar el ángulo de equilibrio de M
     graficar      : True -> muestra la figura (el PDF se guarda siempre)
     carpeta_salida: dónde se guardan el .txt y el .pdf. None -> en la carpeta de `archivo`
+                    (o en la carpeta actual si no hay archivo)
     figuras       : lista opcional; si se pasa, se le agrega la figura y no se cierra
+    campo_min, campo_max : rango de campos de la simulación (Oe), SOLO si no hay archivo.
+                    Con archivo se ignoran y el rango sale de los datos ± margen_campo.
+
+    Sin archivo (archivo=None) se calcula solo la teoría en [campo_min, campo_max]; si en
+    algún ángulo la resonancia no cae en ese rango, se lanza ValueError.
     """
     inicio = time.time()
 
@@ -45,16 +73,24 @@ def variacion_angular_ip(archivo,
     # DATOS EXPERIMENTALES
     # ==================================================
 
-    data = np.loadtxt(archivo, skiprows=1, delimiter=',')
-    angulo_exp = data[:, col_angulo]
-    Hr_exp = data[:, col_Hr]
+    if archivo is not None:
+        data = np.loadtxt(archivo, skiprows=1, delimiter=',')
+        angulo_exp = data[:, col_angulo]
+        Hr_exp = data[:, col_Hr]
 
-    # Rango de campos de la simulación: el experimental más un margen de seguridad
-    campos = np.arange(np.nanmin(Hr_exp) - margen_campo,
-                       np.nanmax(Hr_exp) + margen_campo, paso_campo)
+        # Rango de campos de la simulación: el experimental más un margen de seguridad
+        campos = np.arange(np.nanmin(Hr_exp) - margen_campo,
+                           np.nanmax(Hr_exp) + margen_campo, paso_campo)
+        consejo = 'Aumentá margen_campo'
+    else:
+        # Sin datos experimentales: solo teoría, en el rango de campos indicado
+        angulo_exp = Hr_exp = None
+        campos = _campos_sin_archivo(campo_min, campo_max, paso_campo)
+        consejo = 'Cambiá campo_min / campo_max'
 
-    Hc_sugerido = np.nanmax(Hr_exp) - np.nanmin(Hr_exp)
-    print(f'Variación experimental de Hr: {Hc_sugerido:.0f} Oe (orientativo para elegir Hc)')
+    if Hr_exp is not None:
+        Hc_sugerido = np.nanmax(Hr_exp) - np.nanmin(Hr_exp)
+        print(f'Variación experimental de Hr: {Hc_sugerido:.0f} Oe (orientativo para elegir Hc)')
 
     # ==================================================
     # PARÁMETROS
@@ -113,7 +149,7 @@ def variacion_angular_ip(archivo,
 
         if f_primera >= BX:
             raise ValueError(f'{valor:.0f}°: la resonancia está por DEBAJO de {campos[0]:.0f} Oe. '
-                             f'Aumentá margen_campo o revisá Ms y las anisotropías.')
+                             f'{consejo} o revisá Ms y las anisotropías.')
 
         for i in range(1, len(matriz)):
             if re(matriz[i][2]) >= BX:
@@ -128,7 +164,7 @@ def variacion_angular_ip(archivo,
         else:
             raise ValueError(f'{valor:.0f}°: la resonancia está por ENCIMA de {campos[-1]:.0f} Oe '
                              f'(f máx = {f_ultima/(2*np.pi)/1e9:.2f} GHz). '
-                             f'Aumentá margen_campo o revisá Ms y las anisotropías.')
+                             f'{consejo} o revisá Ms y las anisotropías.')
 
     angulo_IP = np.array(angulo_IP)
     Hr = np.array(Hr)
@@ -137,8 +173,7 @@ def variacion_angular_ip(archivo,
     # GUARDAR (en la misma carpeta que el archivo experimental)
     # ==================================================
 
-    carpeta = os.path.dirname(os.path.abspath(archivo)) if carpeta_salida is None else carpeta_salida
-    os.makedirs(carpeta, exist_ok=True)
+    carpeta = _carpeta_resultados(archivo, carpeta_salida)
     nombre = f'output_angular_IP_teoria_magn{magn}_eje{ang_u}'
 
     np.savetxt(os.path.join(carpeta, nombre + '.txt'), np.column_stack((angulo_IP, Hr)),
@@ -150,7 +185,8 @@ def variacion_angular_ip(archivo,
 
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.plot(angulo_IP, Hr, 'o--', label='Teoría', markersize=3)
-    ax.plot(angulo_exp - defasaje_deg, Hr_exp, 's', label='Experimento', markersize=4)
+    if Hr_exp is not None:
+        ax.plot(angulo_exp - defasaje_deg, Hr_exp, 's', label='Experimento', markersize=4)
     ax.set_xlabel('Ángulo (deg)')
     ax.set_ylabel('Hr (Oe)')
     ax.set_title('IP angular variation')
@@ -173,12 +209,13 @@ def variacion_angular_ip(archivo,
 # VARIACIÓN ANGULAR FUERA DEL PLANO (OP)
 # ==================================================
 
-def variacion_angular_op(archivo,
+def variacion_angular_op(archivo=None,
                          magn=785, g=2.11, frecuencia=9.78e9,
                          col_angulo=0, col_Hr=1, defasaje_deg=-3,
                          margen_campo=90, paso_campo=80,
                          ang_inicio=0, ang_fin=180, paso_ang=5,
-                         paso_phi_M=0.05, graficar=True, carpeta_salida=None, figuras=None):
+                         paso_phi_M=0.05, graficar=True, carpeta_salida=None, figuras=None,
+                         campo_min=None, campo_max=None):
     """
     Variación angular de Hr con el campo rotando fuera del plano
     (monocapa sin anisotropía en el plano, por ejemplo Py).
@@ -187,7 +224,7 @@ def variacion_angular_op(archivo,
     (angazimut = pi/2), así que no hay singularidad cuando M queda perpendicular.
     Ángulo del campo: 0° = en el plano de la película, 90° = perpendicular.
 
-    archivo       : output_*.txt de los ajustes de la variación angular OP experimental
+    archivo       : output_*.txt de los ajustes de la variación angular OP experimental (opcional)
     magn          : magnetización efectiva (emu/cm³)
     g, frecuencia : factor g y frecuencia de medición (Hz)
     col_angulo    : columna del ángulo en el archivo (la 0)
@@ -200,7 +237,13 @@ def variacion_angular_op(archivo,
     paso_phi_M    : paso en grados para buscar el ángulo de equilibrio de M
     graficar      : True -> muestra la figura (el PDF se guarda siempre)
     carpeta_salida: dónde se guardan el .txt y el .pdf. None -> en la carpeta de `archivo`
+                    (o en la carpeta actual si no hay archivo)
     figuras       : lista opcional; si se pasa, se le agrega la figura y no se cierra
+    campo_min, campo_max : rango de campos de la simulación (Oe), SOLO si no hay archivo.
+                    Con archivo se ignoran y el rango sale de los datos ± margen_campo.
+
+    Sin archivo (archivo=None) se calcula solo la teoría en [campo_min, campo_max]; si en
+    algún ángulo la resonancia no cae en ese rango, se lanza ValueError.
     """
     inicio = time.time()
 
@@ -208,13 +251,20 @@ def variacion_angular_op(archivo,
     # DATOS EXPERIMENTALES
     # ==================================================
 
-    data = np.loadtxt(archivo, skiprows=1, delimiter=',')
-    angulo_exp = data[:, col_angulo]
-    Hr_exp = data[:, col_Hr]
+    if archivo is not None:
+        data = np.loadtxt(archivo, skiprows=1, delimiter=',')
+        angulo_exp = data[:, col_angulo]
+        Hr_exp = data[:, col_Hr]
 
-    # Rango de campos de la simulación: el experimental más un margen de seguridad
-    campos = np.arange(np.nanmin(Hr_exp) - margen_campo,
-                       np.nanmax(Hr_exp) + margen_campo, paso_campo)
+        # Rango de campos de la simulación: el experimental más un margen de seguridad
+        campos = np.arange(np.nanmin(Hr_exp) - margen_campo,
+                           np.nanmax(Hr_exp) + margen_campo, paso_campo)
+        consejo = 'Aumentá margen_campo'
+    else:
+        # Sin datos experimentales: solo teoría, en el rango de campos indicado
+        angulo_exp = Hr_exp = None
+        campos = _campos_sin_archivo(campo_min, campo_max, paso_campo)
+        consejo = 'Cambiá campo_min / campo_max'
 
     # ==================================================
     # PARÁMETROS
@@ -226,8 +276,9 @@ def variacion_angular_op(archivo,
     BX = np.float64(2*np.pi*frecuencia)
 
     # Con el campo perpendicular: ω/γ = Hr - 4πM  ->  M = (Hr_max - ω/γ) / 4π
-    M_sugerida = (np.nanmax(Hr_exp) - BX/gamma) / (4*np.pi)
-    print(f'Valor sugerido de la magnetización: {M_sugerida:.1f} emu/cm³')
+    if Hr_exp is not None:
+        M_sugerida = (np.nanmax(Hr_exp) - BX/gamma) / (4*np.pi)
+        print(f'Valor sugerido de la magnetización: {M_sugerida:.1f} emu/cm³')
 
     # Ángulo de M en el plano x-normal: toda la vuelta, por si el campo pasa de 180°
     ang_M_deg = np.arange(0, 185, paso_phi_M)
@@ -275,7 +326,7 @@ def variacion_angular_op(archivo,
 
         if f_primera >= BX:
             raise ValueError(f'{valor:.0f}°: la resonancia está por DEBAJO de {campos[0]:.0f} Oe. '
-                             f'Aumentá margen_campo o revisá Ms.')
+                             f'{consejo} o revisá Ms.')
 
         for i in range(1, len(matriz)):
             if re(matriz[i][1]) >= BX:
@@ -291,7 +342,7 @@ def variacion_angular_op(archivo,
         else:
             raise ValueError(f'{valor:.0f}°: la resonancia está por ENCIMA de {campos[-1]:.0f} Oe '
                              f'(f máx = {f_ultima/(2*np.pi)/1e9:.2f} GHz). '
-                             f'Aumentá margen_campo o revisá Ms.')
+                             f'{consejo} o revisá Ms.')
 
     angulo_OP = np.array(angulo_OP)
     ang_eq = np.array(ang_eq)
@@ -301,8 +352,7 @@ def variacion_angular_op(archivo,
     # GUARDAR (en la misma carpeta que el archivo experimental)
     # ==================================================
 
-    carpeta = os.path.dirname(os.path.abspath(archivo)) if carpeta_salida is None else carpeta_salida
-    os.makedirs(carpeta, exist_ok=True)
+    carpeta = _carpeta_resultados(archivo, carpeta_salida)
     nombre = f'output_angular_OP_teoria_magn{magn}'
 
     np.savetxt(os.path.join(carpeta, nombre + '.txt'), np.column_stack((angulo_OP, ang_eq, Hr)),
@@ -314,7 +364,8 @@ def variacion_angular_op(archivo,
 
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.plot(angulo_OP, Hr, 'o--', label='Teoría', markersize=3)
-    ax.plot(angulo_exp - defasaje_deg, Hr_exp, 's', label='Experimento', markersize=4)
+    if Hr_exp is not None:
+        ax.plot(angulo_exp - defasaje_deg, Hr_exp, 's', label='Experimento', markersize=4)
     ax.set_xlabel('Ángulo (deg)')
     ax.set_ylabel('Hr (Oe)')
     ax.set_title('OP angular variation')

@@ -15,6 +15,7 @@ from scipy.optimize import minimize
 from sympy import lambdify, symbols
 
 from fmrtoolkit.theory.free_energy import e_libre_IP_2L
+from fmrtoolkit.theory.single_layer import _campos_sin_archivo, _carpeta_resultados
 
 
 def campo_resonancia(campos, omega, BX):
@@ -36,7 +37,7 @@ def campo_resonancia(campos, omega, BX):
 # VARIACIÓN ANGULAR EN EL PLANO (IP) DE UNA BICAPA
 # ==================================================
 
-def variacion_angular_ip_bicapa(archivo,
+def variacion_angular_ip_bicapa(archivo=None,
                                 magn_a=1682, magn_b=770,
                                 espesor_a=2.5e-6, espesor_b=5e-7,
                                 Hc_a=150, Hc_b=150, Hu_a=50, Hu_b=50, ang_u=45,
@@ -45,7 +46,8 @@ def variacion_angular_ip_bicapa(archivo,
                                 col_angulo=0, col_Hr=1, defasaje_deg=-3,
                                 margen_campo=1000, paso_campo=20,
                                 ang_inicio=0, ang_fin=180, paso_ang=5,
-                                paso_phi_M=2, graficar=True, carpeta_salida=None, figuras=None):
+                                paso_phi_M=2, graficar=True, carpeta_salida=None, figuras=None,
+                                campo_min=None, campo_max=None):
     """
     archivo              : output_*.txt de los ajustes de la variación angular experimental
     magn_a, magn_b       : magnetización de cada capa (emu/cm³)
@@ -68,6 +70,10 @@ def variacion_angular_ip_bicapa(archivo,
                            (después se refina, así que puede ser grueso)
     graficar             : si es False, guarda el PDF pero no abre la ventana
     carpeta_salida       : dónde se guardan el .txt y el .pdf. None -> en la carpeta de `archivo`
+                           (o en la carpeta actual si no hay archivo)
+    campo_min, campo_max : rango de campos de la simulación (Oe), SOLO si no hay archivo.
+                           Con archivo se ignoran (el rango sale de los datos ± margen_campo).
+                           Sin archivo, si en algún ángulo no resuena ningún modo -> ValueError
     figuras              : lista opcional; si se pasa, se le agrega la figura y no se cierra
 
     Devuelve: ángulos del campo, Hr acústico, Hr óptico (Oe; nan si no cae en el
@@ -83,13 +89,18 @@ def variacion_angular_ip_bicapa(archivo,
 
     columnas = [col_Hr] if isinstance(col_Hr, int) else list(col_Hr)
 
-    data = np.loadtxt(archivo, skiprows=1, delimiter=',')
-    angulo_exp = data[:, col_angulo]
-    Hr_exp = data[:, columnas]
+    if archivo is not None:
+        data = np.loadtxt(archivo, skiprows=1, delimiter=',')
+        angulo_exp = data[:, col_angulo]
+        Hr_exp = data[:, columnas]
 
-    # Rango de campos de la simulación: el experimental más un margen de seguridad
-    campos = np.arange(max(np.nanmin(Hr_exp) - margen_campo, paso_campo),
-                       np.nanmax(Hr_exp) + margen_campo, paso_campo)
+        # Rango de campos de la simulación: el experimental más un margen de seguridad
+        campos = np.arange(max(np.nanmin(Hr_exp) - margen_campo, paso_campo),
+                           np.nanmax(Hr_exp) + margen_campo, paso_campo)
+    else:
+        # Sin datos experimentales: solo teoría, en el rango de campos indicado
+        angulo_exp = Hr_exp = None
+        campos = _campos_sin_archivo(campo_min, campo_max, paso_campo)
 
     # ==================================================
     # PARÁMETROS
@@ -174,6 +185,9 @@ def variacion_angular_ip_bicapa(archivo,
         ang_eqa.append(matriz[i_ac, 3] if i_ac is not None else np.nan)
         ang_eqb.append(matriz[i_ac, 4] if i_ac is not None else np.nan)
         print(f'{valor:5.1f}°  Hr acústico = {hr_ac:.1f} Oe   Hr óptico = {hr_op:.1f} Oe')
+        if archivo is None and np.isnan(hr_ac) and np.isnan(hr_op):
+            raise ValueError(f'{valor:.0f}°: ningún modo resuena entre {campos[0]:.0f} y {campos[-1]:.0f} Oe. '
+                             f'Cambiá campo_min / campo_max o revisá los parámetros.')
 
     Hr_ac = np.array(Hr_ac)
     Hr_op = np.array(Hr_op)
@@ -188,8 +202,7 @@ def variacion_angular_ip_bicapa(archivo,
     # GUARDAR (en la misma carpeta que el archivo experimental)
     # ==================================================
 
-    carpeta = os.path.dirname(os.path.abspath(archivo)) if carpeta_salida is None else carpeta_salida
-    os.makedirs(carpeta, exist_ok=True)
+    carpeta = _carpeta_resultados(archivo, carpeta_salida)
     nombre = f'output_angular_IP_bicapa_A{A}_eje{ang_u}'
 
     np.savetxt(os.path.join(carpeta, nombre + '.txt'),
@@ -204,7 +217,7 @@ def variacion_angular_ip_bicapa(archivo,
     fig, ax = plt.subplots(figsize=(7, 5))
     ax.plot(angulos, Hr_ac, 'o--', label='Modo acústico', markersize=3)
     ax.plot(angulos, Hr_op, 's--', label='Modo óptico', markersize=3)
-    for j, col in enumerate(columnas):
+    for j, col in enumerate(columnas if Hr_exp is not None else []):
         ax.plot(angulo_exp - defasaje_deg, Hr_exp[:, j], 's', markersize=4,
                 label='Experimento' if len(columnas) == 1 else f'Experimento (columna {col})')
     ax.set_xlabel('Ángulo en el plano (deg)')
