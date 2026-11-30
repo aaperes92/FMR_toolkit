@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 
 # Dirección a la que se envían los reportes de problemas (cambiar por la real)
-CORREO_REPORTES = "REEMPLAZAR@ejemplo.com"
+CORREO_REPORTES = "aaperezmtnez92@gmail.com"
 
 # Subir este número si cambia la estructura del archivo de configuración
 VERSION_CONFIG = 1
