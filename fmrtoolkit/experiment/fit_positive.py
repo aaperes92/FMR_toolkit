@@ -13,7 +13,8 @@ MODELOS = {1: lz.una_lorentziana, 2: lz.dos_lorentzianas}
 
 # El ajuste da el FWHM de la lorentziana. Se guarda el pico-pico: FWHM / sqrt(3)
 FWHM_A_PP = 1 / np.sqrt(3)
-
+# Ipp de la derivada de una lorentziana (phi = 0): Ipp = 9/(sqrt(3)·pi) · A / FWHM²
+C_IPP = 9 / (np.sqrt(3) * np.pi)          # ≈ 1.654
 
 def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones=('.dat', '.txt'),
                     carpeta_salida=None, figuras=None):
@@ -67,6 +68,13 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
         # Línea 1 = la de campo más alto
         orden = np.argsort(lineas[:, 1])[::-1]
         lineas, err_lineas = lineas[orden], err_lineas[orden]
+
+        # Intensidad pico a pico de cada línea (sin fondo), calculada con los parámetros ajustados.
+        # Exacta para phi = 0; con phi < 0.3 rad el error es < 0.5 %.
+        A, G = lineas[:, 0], lineas[:, 2]
+        ipp = C_IPP * np.abs(A) / G**2
+        err_ipp = ipp * np.sqrt((err_lineas[:, 0] / A)**2 + (2 * err_lineas[:, 2] / G)**2)
+
                 
         texto = '   '.join(f'Hr{i} = {l[1]:.1f} ± {e[1]:.1f}   ancho{i} = {l[2]:.1f} ± {e[2]:.1f}'
                            for i, (l, e) in enumerate(zip(lineas, err_lineas), start=1))
@@ -107,8 +115,8 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
         angulo = float(nombre_sin_extension.split('_')[-1].replace('GHz', '').replace('p', '.'))
         hr_ancho = np.column_stack((lineas[:, 1], lineas[:, 2] * FWHM_A_PP)).ravel()
         err_hr_ancho = np.column_stack((err_lineas[:, 1], err_lineas[:, 2] * FWHM_A_PP)).ravel()
-        filas.append([angulo, *hr_ancho, *err_hr_ancho, *lineas[:, 3]])
-
+        filas.append([angulo, *hr_ancho, *err_hr_ancho, *lineas[:, 3], *ipp, *err_ipp])
+        
     if not filas:
         print('No se ajustó ningún archivo.')
         return None
@@ -120,7 +128,10 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
     columnas = (['Frecuencia']
                 + [c for i in nums for c in (f'Hr{i}', f'Ancho de linea{i} pico-pico')]
                 + [c for i in nums for c in (f'err_Hr{i}', f'err_Ancho{i}')]
-                + [f'phi{i}' for i in nums])
+                + [f'phi{i}' for i in nums]
+                + [f'Ipp{i}' for i in nums]
+                + [f'err_Ipp{i}' for i in nums])
+
     output_file = os.path.join(salida, f'output_{n_lineas}peak.txt')
     np.savetxt(output_file, datos, delimiter=',', header=', '.join(columnas), comments='')
 
