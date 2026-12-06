@@ -256,8 +256,7 @@ TECNICAS = (
                              _P('H_uniaxial', 'anisotropia', unidad='Oe'),
                              _P('H_cubico', 'anisotropia', unidad='Oe'),
                              _P('eje_facil', 'campo', tipo='bool')),
-                 advertencias=(Advertencia('eje_dificil', lambda v: not v['eje_facil']),
-                               SOBRESCRIBE)),)),
+                 advertencias=(SOBRESCRIBE,)),)),
 
     # ---------------- TEORÍA ----------------
     Tecnica('angular_ip', 'teoria', doc='theory/single_layer.md', variantes=(

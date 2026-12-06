@@ -19,12 +19,11 @@ def dos_lorentzianas(var, y0, m, A1, var0_1, ancho1, phi1, A2, var0_2, ancho2, p
             + lorentziana(var, 0, A1, var0_1, ancho1, phi1)
             + lorentziana(var, 0, A2, var0_2, ancho2, phi2))
 
-# CORREGIR ESTO NUEVAMENTE
 def kittel(H_ext, g, M_eff, H_uniaxial, H_cubico, eje_facil = True):
     if eje_facil:
-        return (g/714.5)*np.sqrt((H_ext + H_uniaxial + H_cubico)*(H_ext + H_uniaxial + H_cubico + 4*np.pi*M_eff))
+        return (g/714.5)*np.sqrt((H_ext + H_uniaxial + H_cubico)*(H_ext + H_uniaxial - H_cubico/2 + 4*np.pi*M_eff))
     else:
-        return (g/714.5)*np.sqrt((H_ext -H_uniaxial - H_cubico)*(H_ext + H_cubico/2 + 4*np.pi*M_eff))
+        return (g/714.5)*np.sqrt((H_ext - H_cubico)*(H_ext - H_cubico + 4*np.pi*M_eff + H_uniaxial/2))
 
 def ancho_de_linea(frecuency_GHz, delta_H0, damping, g):
     gamma = 8794000 * g 

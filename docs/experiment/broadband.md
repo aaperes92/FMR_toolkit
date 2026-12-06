@@ -40,10 +40,8 @@ Rows with `nan` in the frequency, Hr or linewidth are discarded.
 
 Kittel, field in plane (`core.models.kittel`, f in GHz):
 
-- easy axis: f = (g/714.5) √[(H + Hu + Hc)(H + Hu + Hc + 4πM_eff)]
-- hard axis: f = (g/714.5) √[(H − Hu − Hc)(H + Hc/2 + 4πM_eff)]
-
-Along an easy axis only the sum Hu + Hc can be determined, so `H_cubico` is fixed.
+- easy axis: f = (g/714.5) √[(H + Hu + Hc)(H + Hu - Hc/2 + 4πM_eff)]
+- hard axis: f = (g/714.5) √[(H − Hc)(H + Hu/2 - Hc + 4πM_eff)]
 
 Linewidth (`core.models.ancho_de_linea`, peak-to-peak):
 
@@ -75,9 +73,3 @@ and its error is not reliable).
 | `output_broadband.txt` | Columns `parametro,valor,error`, one row per key of the dictionary |
 | `kittel_fit.pdf` | f vs Hr, data and Kittel fit |
 | `damping_fit.pdf` | ΔH vs f, data and linear fit |
-
-### Known issues
-
-- The hard-axis Kittel formula in `core.models.kittel` is marked in the code as
-  pending revision (`# CORREGIR ESTO NUEVAMENTE`). Check it before using `eje_facil=False`.
-- The file names are fixed: a second analysis in the same folder overwrites the first.
