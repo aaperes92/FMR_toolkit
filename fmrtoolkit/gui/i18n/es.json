@@ -54,7 +54,7 @@
     "sin_entrada": "Esta técnica no necesita datos de entrada.",
     "elegir_carpeta": "Elegí la carpeta con los espectros",
     "elegir_archivo": "Elegí el archivo de resultados",
-    "filtro_output": "Resultados (output_*.txt)",
+    "filtro_output": "Resultados ({patron})",
     "filtro_todos": "Todos los archivos",
     "opcional": "(opcional)",
     "quitar": "Quitar el archivo y calcular solo la teoría",
@@ -86,6 +86,8 @@
     "ventana": {"etiqueta": "Ventana", "ayuda": "Semiancho de la zona de campo que pertenece a una misma línea. Se usa para estimar los valores iniciales de cada línea y para tapar la primera al buscar la segunda.", "aviso": "Tiene que ser mayor que un ancho de línea y menor que la separación entre las dos líneas."},
     "extensiones": {"etiqueta": "Extensiones", "ayuda": "Extensiones de los archivos de espectros que se leen, separadas por coma (por ejemplo: .dat, .txt). Los archivos que empiezan con fit_ u output_ se saltean siempre."},
     "skiprows": {"etiqueta": "Líneas de encabezado", "ayuda": "Cantidad de líneas de encabezado que se saltean al leer cada espectro."},
+    "col_campo": {"etiqueta": "Columna del campo", "ayuda": "Número de columna de cada espectro que tiene el campo magnético. La primera columna es la 0."},
+    "col_intensidad": {"etiqueta": "Columna de la intensidad", "ayuda": "Número de columna de cada espectro que tiene la señal (intensidad). La primera columna es la 0."},
     "col_Hr": {"etiqueta": "Columna de Hr", "ayuda": "Número de columna del archivo que tiene el campo de resonancia. La columna 0 es la frecuencia o el ángulo."},
     "col_ancho": {"etiqueta": "Columna del ancho", "ayuda": "Número de columna con el ancho de línea pico a pico."},
     "g_limites": {"etiqueta": "Rango de g (mín, máx)", "ayuda": "Rango permitido para g en el ajuste de Kittel, como dos números separados por coma: 2.0, 2.2.", "aviso": "Si g termina pegado a uno de los límites, el ajuste está forzado y su error no es confiable."},
@@ -143,6 +145,7 @@
       "campo_max": {"etiqueta": "Campo máximo (sin archivo)", "ayuda": "Último campo de la simulación. Se usa SOLO si no se elige archivo de entrada. Si en algún ángulo la resonancia no cae en el rango, el cálculo da error."}
     },
     "broadband": {
+      "skiprows": {"etiqueta": "Líneas de encabezado", "ayuda": "Cantidad de líneas de encabezado del archivo que se saltean (1 en los output_*.txt del toolkit). El archivo puede ser .txt o .dat, separado por comas, punto y coma, espacios o tabulaciones."},
       "col_Hr": {"ayuda": "Número de columna con Hr. Para output_1peak.txt / output_2peak.txt es 1 (línea 1); para output_bipolar.txt usá 5 (Hr medio)."},
       "col_ancho": {"ayuda": "Número de columna con el ancho pico a pico. output_1peak.txt: 2. output_bipolar.txt: 2 (rama negativa) o 4 (rama positiva)."}
     },
@@ -182,6 +185,7 @@
     "margen_paso": "El margen de campo tiene que ser mayor que el paso de campo.",
     "modos_vacio": "Elegí al menos un modo.",
     "k_min_max": "k mínimo tiene que ser menor que k máximo.",
+    "columnas_iguales": "La columna del campo y la de la intensidad tienen que ser distintas.",
     "requerido_sin_entrada": "Sin archivo de entrada este campo es obligatorio."
   },
   "ejecucion": {

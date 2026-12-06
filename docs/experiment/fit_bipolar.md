@@ -11,7 +11,7 @@ from fmrtoolkit.experiment import fit_bipolar
 tabla = fit_bipolar.ajustar_carpeta("path/to/spectra")
 ```
 
-## `ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skiprows=1, carpeta_salida=None, figuras=None)`
+## `ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skiprows=1, carpeta_salida=None, figuras=None, col_campo=0, col_intensidad=1)`
 
 ### Parameters
 
@@ -23,6 +23,8 @@ tabla = fit_bipolar.ajustar_carpeta("path/to/spectra")
 | `skiprows` | `1` | Header lines to skip in each spectrum |
 | `carpeta_salida` | `None` | Folder for the PDFs and `output_bipolar.txt`. `None` writes them into `carpeta`, as before |
 | `figuras` | `None` | Optional list. If given, the figure of each spectrum is appended to it and not closed. `None` keeps the previous behaviour |
+| `col_campo` | `0` | Column of the spectrum file with the field (the first column is 0) |
+| `col_intensidad` | `1` | Column of the spectrum file with the signal |
 
 ### Procedure
 
@@ -35,7 +37,8 @@ tabla = fit_bipolar.ajustar_carpeta("path/to/spectra")
 
 ### Input
 
-Two columns (field in Oe, signal), `skiprows` header lines. The frequency is the
+Field (Oe) and signal in columns `col_campo` and `col_intensidad` (by default 0 and 1),
+`skiprows` header lines, separated by spaces, tabs, commas or semicolons (detected automatically). The frequency is the
 **trailing number** of the file name: `sample_9.4.dat` → 9.4. Names like
 `sample_9p4GHz.dat` are **not** recognised (the frequency is stored as `nan` and a
 message is printed). See [Conventions](../conventions.md#input-spectra).

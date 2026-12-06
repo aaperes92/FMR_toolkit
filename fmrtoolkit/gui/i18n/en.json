@@ -54,7 +54,7 @@
     "sin_entrada": "This technique needs no input data.",
     "elegir_carpeta": "Choose the folder with the spectra",
     "elegir_archivo": "Choose the results file",
-    "filtro_output": "Results (output_*.txt)",
+    "filtro_output": "Results ({patron})",
     "filtro_todos": "All files",
     "opcional": "(optional)",
     "quitar": "Remove the file and compute only the theory",
@@ -86,6 +86,8 @@
     "ventana": {"etiqueta": "Window", "ayuda": "Half-width of the field region that belongs to one line. Used to estimate the initial values of each line and to hide the first one while looking for the second.", "aviso": "It should be larger than a linewidth and smaller than the separation between the two lines."},
     "extensiones": {"etiqueta": "Extensions", "ayuda": "Extensions of the spectrum files that are read, separated by commas (for example: .dat, .txt). Files starting with fit_ or output_ are always skipped."},
     "skiprows": {"etiqueta": "Header lines", "ayuda": "Number of header lines skipped when reading each spectrum."},
+    "col_campo": {"etiqueta": "Field column", "ayuda": "Column number of the magnetic field in each spectrum. The first column is 0."},
+    "col_intensidad": {"etiqueta": "Intensity column", "ayuda": "Column number of the signal (intensity) in each spectrum. The first column is 0."},
     "col_Hr": {"etiqueta": "Hr column", "ayuda": "Column number of the resonance field in the file. Column 0 is the frequency or angle."},
     "col_ancho": {"etiqueta": "Width column", "ayuda": "Column number of the peak-to-peak linewidth."},
     "g_limites": {"etiqueta": "g range (min, max)", "ayuda": "Allowed range of g in the Kittel fit, as two numbers separated by a comma: 2.0, 2.2.", "aviso": "If g ends at one of the limits, the fit is forced and its error is not reliable."},
@@ -143,6 +145,7 @@
       "campo_max": {"etiqueta": "Maximum field (no file)", "ayuda": "Last field of the simulation. Used ONLY when no input file is chosen. If at some angle the resonance is outside the range, the calculation stops with an error."}
     },
     "broadband": {
+      "skiprows": {"etiqueta": "Header lines", "ayuda": "Number of header lines skipped in the file (1 in the toolkit's output_*.txt). The file can be .txt or .dat, separated by commas, semicolons, spaces or tabs."},
       "col_Hr": {"ayuda": "Column number of Hr. For output_1peak.txt / output_2peak.txt it is 1 (line 1); for output_bipolar.txt use 5 (mean Hr)."},
       "col_ancho": {"ayuda": "Column number of the peak-to-peak width. output_1peak.txt: 2. output_bipolar.txt: 2 (negative branch) or 4 (positive branch)."}
     },
@@ -182,6 +185,7 @@
     "margen_paso": "The field margin must be larger than the field step.",
     "modos_vacio": "Choose at least one mode.",
     "k_min_max": "Minimum k must be smaller than maximum k.",
+    "columnas_iguales": "The field column and the intensity column must be different.",
     "requerido_sin_entrada": "Without an input file this field is required."
   },
   "ejecucion": {

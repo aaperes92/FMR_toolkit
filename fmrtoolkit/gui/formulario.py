@@ -214,7 +214,8 @@ class Formulario(ttk.Frame):
         else:
             ruta = filedialog.askopenfilename(
                 parent=self, title=t('entrada.elegir_archivo'), initialdir=carpeta_inicial,
-                filetypes=[(t('entrada.filtro_output'), self.variante.filtro_archivo),
+                filetypes=[(t('entrada.filtro_output', patron=self.variante.filtro_archivo),
+                            self.variante.filtro_archivo),
                            (t('entrada.filtro_todos'), '*.*')])
         if ruta:
             self.var_entrada.set(os.path.normpath(ruta))

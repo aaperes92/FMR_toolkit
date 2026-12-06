@@ -145,6 +145,12 @@ def _rango_k(v):
     return []
 
 
+def _columnas_distintas(v):
+    if v['col_campo'] == v['col_intensidad']:
+        return [('columnas_iguales', {})]
+    return []
+
+
 def _margen_mayor_que_paso(v):
     if v['margen_campo'] <= v['paso_campo']:
         return [('margen_paso', {})]
@@ -198,6 +204,10 @@ SW_MATERIAL = (_P('magn', 'material', unidad='emu/cm³', positivo=True),
                G, _P('Q', 'anisotropia'))
 MODOS = _P('modos', 'simulacion', tipo='modos', opciones=(0, 1, 2, 3))
 
+# Espectros: en qué columna del archivo está el campo y en cuál la intensidad
+COLUMNAS_ESPECTRO = (_P('col_campo', 'datos', tipo='entero', minimo=0),
+                     _P('col_intensidad', 'datos', tipo='entero', minimo=0))
+
 BICAPA_MATERIAL = (_P('magn_a', 'material', unidad='emu/cm³', positivo=True),
                    _P('magn_b', 'material', unidad='emu/cm³', positivo=True),
                    _P('espesor_a', 'material', unidad='nm', factor=1e-7, positivo=True),
@@ -221,21 +231,26 @@ TECNICAS = (
                  entrada='carpeta', param_entrada='carpeta',
                  parametros=(_P('n_lineas', 'ajuste', tipo='opcion', opciones=(1, 2)),
                              _P('ventana', 'ajuste', unidad='Oe', positivo=True),
+                             *COLUMNAS_ESPECTRO,
                              _P('extensiones', 'datos', tipo='extensiones', avanzado=True)),
-                 advertencias=(SOBRESCRIBE,)),)),
+                 advertencias=(SOBRESCRIBE,),
+                 validaciones=(_columnas_distintas,)),)),
 
     Tecnica('fit_bipolar', 'experimento', doc='experiment/fit_bipolar.md', variantes=(
         Variante('unica', fit_bipolar.ajustar_carpeta,
                  entrada='carpeta', param_entrada='carpeta',
-                 parametros=(_P('skiprows', 'datos', tipo='entero', minimo=0),
+                 parametros=(*COLUMNAS_ESPECTRO,
+                             _P('skiprows', 'datos', tipo='entero', minimo=0),
                              _P('extensiones', 'datos', tipo='extensiones', avanzado=True)),
-                 advertencias=(SOBRESCRIBE,)),)),
+                 advertencias=(SOBRESCRIBE,),
+                 validaciones=(_columnas_distintas,)),)),
 
     Tecnica('broadband', 'experimento', doc='experiment/broadband.md', variantes=(
         Variante('unica', broadband.ajustar_banda_ancha,
-                 entrada='archivo', param_entrada='archivo',
+                 entrada='archivo', param_entrada='archivo', filtro_archivo='*.txt *.dat',
                  parametros=(_P('col_Hr', 'datos', tipo='entero', minimo=1),
                              _P('col_ancho', 'datos', tipo='entero', minimo=1),
+                             _P('skiprows', 'datos', tipo='entero', minimo=0, avanzado=True),
                              _P('g_limites', 'material', tipo='par'),
                              _P('ajustar_Hu', 'anisotropia', tipo='bool'),
                              _P('H_uniaxial', 'anisotropia', unidad='Oe'),

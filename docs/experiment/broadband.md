@@ -15,13 +15,13 @@ res = ajustar_banda_ancha("path/to/spectra/output_1peak.txt",
 print(res["g"], res["M_eff"], res["damping"])     # each entry is (value, error)
 ```
 
-## `ajustar_banda_ancha(archivo, col_Hr=1, col_ancho=2, eje_facil=True, ajustar_Hu=False, H_uniaxial=0.0, H_cubico=0.0, g_limites=(2.0, 2.2), graficar=True, carpeta_salida=None, figuras=None)`
+## `ajustar_banda_ancha(archivo, col_Hr=1, col_ancho=2, eje_facil=True, ajustar_Hu=False, H_uniaxial=0.0, H_cubico=0.0, g_limites=(2.0, 2.2), graficar=True, carpeta_salida=None, figuras=None, skiprows=1)`
 
 ### Parameters
 
 | Parameter | Default | Unit | Description |
 |---|---|---|---|
-| `archivo` | — | — | `output_*.txt` from `fit_positive` or `fit_bipolar`. Column 0 must be the frequency in **GHz** |
+| `archivo` | — | — | `output_*.txt` from `fit_positive` or `fit_bipolar`, or any `.txt` / `.dat` table. Column 0 must be the frequency in **GHz**. Columns separated by commas, semicolons, spaces or tabs (detected automatically) |
 | `col_Hr` | `1` | — | Column with Hr. For `output_bipolar.txt` use `5` (`Hr_medio`) |
 | `col_ancho` | `2` | — | Column with the **peak-to-peak** linewidth |
 | `eje_facil` | `True` | — | Field along an easy axis (`True`) or a hard axis (`False`); selects the Kittel formula |
@@ -32,6 +32,7 @@ print(res["g"], res["M_eff"], res["damping"])     # each entry is (value, error)
 | `graficar` | `True` | — | Show the figures (the PDFs are saved anyway) |
 | `carpeta_salida` | `None` | — | Folder for the output files. `None` writes them into the folder of `archivo`, as before |
 | `figuras` | `None` | — | Optional list. If given, every figure the function creates is appended to it and **not closed**, even with `graficar=False` (used by the GUI to show the plots). `None` keeps the previous behaviour |
+| `skiprows` | `1` | — | Header lines of `archivo` (1 in the `output_*.txt` files) |
 
 Rows with `nan` in the frequency, Hr or linewidth are discarded.
 

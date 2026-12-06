@@ -8,6 +8,7 @@ from scipy.optimize import curve_fit
 
 from fmrtoolkit.core import models as lz
 from fmrtoolkit.core.fitting import estimar_p0   # o donde tengas definida estimar_p0
+from fmrtoolkit.core.io import leer_columnas
 
 MODELOS = {1: lz.una_lorentziana, 2: lz.dos_lorentzianas}
 
@@ -17,7 +18,7 @@ FWHM_A_PP = 1 / np.sqrt(3)
 C_IPP = 9 / (np.sqrt(3) * np.pi)          # ≈ 1.654
 
 def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones=('.dat', '.txt'),
-                    carpeta_salida=None, figuras=None):
+                    carpeta_salida=None, figuras=None, col_campo=0, col_intensidad=1):
     """
     carpeta        : carpeta con los espectros
     n_lineas       : 1 o 2 líneas por espectro
@@ -27,6 +28,8 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
     carpeta_salida : dónde se guardan fit_*.txt y output_*peak.txt. None -> en `carpeta`
     figuras        : lista opcional; si se pasa, se le agrega la figura de cada espectro
                      (sin cerrarla), aunque graficar sea False
+    col_campo      : columna del archivo con el campo (la primera es la 0)
+    col_intensidad : columna del archivo con la intensidad
     """
     modelo = MODELOS[n_lineas]
     filas = []
@@ -41,9 +44,7 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
         ruta = os.path.join(carpeta, archivo)
         nombre_sin_extension = os.path.splitext(archivo)[0]
 
-        columna = np.loadtxt(ruta, delimiter=None, skiprows=4, encoding='latin1')
-        campo = columna[:, 0]
-        intensidad = columna[:, 1]
+        campo, intensidad = leer_columnas(ruta, (col_campo, col_intensidad), skiprows=4)
 
         p0 = estimar_p0(campo, intensidad, ventana, n_lineas)
 
@@ -125,7 +126,7 @@ def ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones
     datos = datos[datos[:, 0].argsort()]
 
     nums = range(1, n_lineas + 1)
-    columnas = (['Frecuencia']
+    columnas = (['Medida']
                 + [c for i in nums for c in (f'Hr{i}', f'Ancho de linea{i} pico-pico')]
                 + [c for i in nums for c in (f'err_Hr{i}', f'err_Ancho{i}')]
                 + [f'phi{i}' for i in nums]

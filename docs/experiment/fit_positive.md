@@ -13,7 +13,7 @@ from fmrtoolkit.experiment import fit_positive
 tabla = fit_positive.ajustar_carpeta("path/to/spectra", n_lineas=2, ventana=300)
 ```
 
-## `ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones=('.dat', '.txt'), carpeta_salida=None, figuras=None)`
+## `ajustar_carpeta(carpeta, n_lineas=2, ventana=300, graficar=True, extensiones=('.dat', '.txt'), carpeta_salida=None, figuras=None, col_campo=0, col_intensidad=1)`
 
 ### Parameters
 
@@ -26,6 +26,8 @@ tabla = fit_positive.ajustar_carpeta("path/to/spectra", n_lineas=2, ventana=300)
 | `extensiones` | `('.dat', '.txt')` | — | File extensions that are read |
 | `carpeta_salida` | `None` | — | Folder for the output files. `None` writes them into `carpeta`, as before |
 | `figuras` | `None` | — | Optional list. If given, every figure the function creates is appended to it and **not closed**, even with `graficar=False` (used by the GUI to show the plots). `None` keeps the previous behaviour |
+| `col_campo` | `0` | — | Column of the spectrum file with the field (the first column is 0) |
+| `col_intensidad` | `1` | — | Column of the spectrum file with the signal |
 
 ### Model
 
@@ -48,7 +50,8 @@ background are `core.models.una_lorentziana` (1 line) and `core.models.dos_loren
 ### Input
 
 See [Conventions → Input spectra](../conventions.md#input-spectra): 4 header lines,
-two columns, frequency or angle read from the file name (`sample_9p4GHz.dat` → 9.4).
+field and signal in columns `col_campo` and `col_intensidad` (by default 0 and 1),
+separated by spaces, tabs, commas or semicolons (detected automatically); frequency or angle read from the file name (`sample_9p4GHz.dat` → 9.4).
 
 ### Return value
 

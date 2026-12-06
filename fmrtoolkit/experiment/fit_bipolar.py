@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import curve_fit
 
+from fmrtoolkit.core.io import leer_columnas
 from fmrtoolkit.core.models import lorentziana
 
 
@@ -49,7 +50,7 @@ def ajustar_rama(campo, intensidad):
 
 
 def ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skiprows=1,
-                    carpeta_salida=None, figuras=None):
+                    carpeta_salida=None, figuras=None, col_campo=0, col_intensidad=1):
     """
     carpeta        : carpeta con los espectros (barrido -H -> +H)
     graficar       : True -> muestra la figura de cada espectro (el PDF se guarda siempre)
@@ -58,6 +59,8 @@ def ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skipro
     carpeta_salida : dónde se guardan los PDF y output_bipolar.txt. None -> en `carpeta`
     figuras        : lista opcional; si se pasa, se le agrega la figura de cada espectro
                      y no se cierra
+    col_campo      : columna del archivo con el campo (la primera es la 0)
+    col_intensidad : columna del archivo con la intensidad
     """
     salida = carpeta if carpeta_salida is None else carpeta_salida
     os.makedirs(salida, exist_ok=True)
@@ -80,17 +83,7 @@ def ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skipro
         ruta = os.path.join(carpeta, archivo)
         nombre_sin_extension = os.path.splitext(archivo)[0]
 
-        columna = np.loadtxt(
-            ruta,
-            delimiter=None,
-            skiprows=skiprows
-        )
-
-        if columna.ndim == 1:
-            columna = columna.reshape(1, -1)
-
-        campo = columna[:, 0]
-        intensidad = columna[:, 1]
+        campo, intensidad = leer_columnas(ruta, (col_campo, col_intensidad), skiprows=skiprows)
 
         # ==================================================
         # Separar campo negativo y positivo
@@ -223,7 +216,7 @@ def ajustar_carpeta(carpeta, graficar=True, extensiones=('.dat', '.txt'), skipro
         output_file,
         data,
         delimiter=',',
-        header='Frecuencia,Hr_negativo,Ancho_negativo peak-peak,Hr_positivo,Ancho_positivo peak-peak,Hr_medio,Desplazamiento',
+        header='Medida,Hr_negativo,Ancho_negativo peak-peak,Hr_positivo,Ancho_positivo peak-peak,Hr_medio,Desplazamiento',
         comments=''
     )
 

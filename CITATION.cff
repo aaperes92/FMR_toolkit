@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "FMR toolkit"
+abstract: >-
+  Python tools for analysing and modelling ferromagnetic resonance (FMR) data:
+  lineshape fitting of individual spectra, broadband analysis (Kittel and Gilbert
+  damping), and theoretical calculations for single layers and coupled bilayers
+  (angular dependence of the resonance field, dispersion relations, precession of
+  the magnetisation and spin-wave dispersion).
+type: software
+authors:
+  - family-names: "Perez Martinez"
+    given-names: "Angel Alejandro"
+  - family-names: "Rosales"
+    given-names: "Daniel"
+version: 1.1.0
+doi: 10.5281/zenodo.24662522
+date-released: 2026-12-05
+license: MIT
+repository-code: "https://github.com/aaperes92/FMR_toolkit"
+keywords:
+  - ferromagnetic resonance
+  - FMR
+  - magnetization dynamics
+  - spin waves
+  - thin films
+  - Python

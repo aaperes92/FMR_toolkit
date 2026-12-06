@@ -11,14 +11,17 @@ from scipy.optimize import curve_fit
 
 from fmrtoolkit.core import models
 from fmrtoolkit.core.fitting import estimar_p0_ancho, estimar_p0_kittel
+from fmrtoolkit.core.io import leer_columnas
 
 
 def ajustar_banda_ancha(archivo, col_Hr=1, col_ancho=2, eje_facil=True,
                         ajustar_Hu=False, H_uniaxial=0.0, H_cubico=0.0,
                         g_limites=(2.0, 2.2), graficar=True,
-                        carpeta_salida=None, figuras=None):
+                        carpeta_salida=None, figuras=None, skiprows=1):
     """
-    archivo     : output_*.txt generado por fit_positive o fit_bipolar
+    archivo     : output_*.txt generado por fit_positive o fit_bipolar, o cualquier
+                  .txt / .dat con la frecuencia (GHz) en la columna 0. Separador: coma,
+                  punto y coma, espacios o tabulaciones (se detecta solo)
     col_Hr      : columna de Hr (la 0 es la frecuencia)
     col_ancho   : columna del ancho de línea
     ajustar_Hu  : True -> ajusta H_uniaxial ; False -> lo deja fijo en el valor dado
@@ -28,14 +31,14 @@ def ajustar_banda_ancha(archivo, col_Hr=1, col_ancho=2, eje_facil=True,
     carpeta_salida : dónde se guardan los PDF y output_broadband.txt.
                      None -> en la carpeta de `archivo`
     figuras     : lista opcional; si se pasa, se le agregan las dos figuras y no se cierran
+    skiprows    : líneas de encabezado del archivo (1 en los output_*.txt)
     """
 
     # ==================================================
     # LEER LOS RESULTADOS DE LOS ESPECTROS
     # ==================================================
 
-    datos = np.loadtxt(archivo, delimiter=',', skiprows=1)
-    f, Hr, dH = datos[:, 0], datos[:, col_Hr], datos[:, col_ancho]
+    f, Hr, dH = leer_columnas(archivo, (0, col_Hr, col_ancho), skiprows=skiprows)
 
     validas = ~np.isnan(f) & ~np.isnan(Hr) & ~np.isnan(dH)     # descarta filas sin frecuencia
     f, Hr, dH = f[validas], Hr[validas], dH[validas]
