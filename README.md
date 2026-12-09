@@ -44,8 +44,8 @@ its parameters (with units), its return value and the files it writes.
 Clone the repository and install it in **editable mode** inside a virtual environment:
 
 ```bash
-git clone https://github.com/aaperes92/fmr-toolkit.git
-cd fmr-toolkit
+git clone https://github.com/aaperes92/fmr_toolkit.git
+cd fmr_toolkit
 
 # with conda
 conda create -n fmr_env python=3.11
