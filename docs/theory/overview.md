@@ -46,6 +46,7 @@ eigenvalues of **−C⁻¹K**. They come in ± pairs; the positive real parts ar
 | f vs H at a fixed field angle | [`dispersion_1capa`, `dispersion_2capas`](dispersion.md) | Dispersion curve(s) |
 | Hr vs field angle, single layer | [`variacion_angular_ip`, `variacion_angular_op`](single_layer.md) | Hr(angle), compared with the experiment |
 | Hr vs field angle, bilayer | [`variacion_angular_ip_bicapa`](bilayer.md) | Hr of both modes vs angle |
+| Linewidth vs field angle, single layer | [`ancho_linea_ip`, `ancho_linea_op`](linewidth.md) | ΔH_pp(angle) and its contributions, compared with the experiment |
 | How M precesses at resonance | [`autovectores_1capa`, `autovectores_bicapa`](eigenvectors.md) | Dynamic components, ellipses, GIF |
 
 **Resonance field.** Hr is the field where the mode frequency crosses the measured

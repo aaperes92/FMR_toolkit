@@ -18,10 +18,11 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from fmrtoolkit.experiment import broadband, fit_bipolar, fit_positive
-from fmrtoolkit.theory import bilayer, dispersion, eigenvectors, single_layer, spin_waves
+from fmrtoolkit.theory import (bilayer, dispersion, eigenvectors, linewidth, single_layer,
+                               spin_waves)
 
 # Orden de los grupos de campos en el formulario
-GRUPOS = ('datos', 'ajuste', 'material', 'anisotropia', 'campo', 'simulacion')
+GRUPOS = ('datos', 'ajuste', 'material', 'anisotropia', 'campo', 'ensanchamiento', 'simulacion')
 
 # Parámetros de las funciones que la GUI maneja sola (no se muestran como campos)
 PARAMETROS_INTERNOS = ('graficar', 'figuras', 'carpeta', 'carpeta_salida', 'archivo')
@@ -215,6 +216,19 @@ BICAPA_MATERIAL = (_P('magn_a', 'material', unidad='emu/cm³', positivo=True),
                    _P('g_a', 'material', positivo=True),
                    _P('g_b', 'material', positivo=True),
                    _P('A', 'material', unidad='erg/cm²'))
+# Ancho de línea: columnas del archivo, defasaje (vacío = automático) y contribuciones
+ANCHO_DATOS = (COL_ANGULO,
+               _P('col_Hr', 'datos', tipo='entero', minimo=0),
+               _P('col_ancho', 'datos', tipo='entero', minimo=0),
+               _P('col_err_ancho', 'datos', tipo='entero', minimo=0, opcional=True),
+               _P('defasaje_deg', 'datos', unidad='°', opcional=True),
+               _P('rango_defasaje_deg', 'datos', unidad='°', positivo=True, avanzado=True))
+DAMP = _P('damp', 'material', minimo=0)
+ANCHO_INHOMOGENEO = (_P('dH0', 'ensanchamiento', unidad='Oe', minimo=0),
+                     _P('dM', 'ensanchamiento', unidad='emu/cm³', minimo=0),
+                     _P('dtheta_deg', 'ensanchamiento', unidad='°', minimo=0))
+ANCHO_ENTRADA = dict(entrada='archivo', param_entrada='archivo', entrada_opcional=True)
+
 BICAPA_ANISOTROPIA = (_P('Hc_a', 'anisotropia', unidad='Oe'), _P('Hc_b', 'anisotropia', unidad='Oe'),
                       _P('Hu_a', 'anisotropia', unidad='Oe'), _P('Hu_b', 'anisotropia', unidad='Oe'),
                       ANG_U)
@@ -281,6 +295,22 @@ TECNICAS = (
                              *BICAPA_MATERIAL, *BICAPA_ANISOTROPIA, FRECUENCIA, *ANGULOS_BARRIDO,
                              *CAMPOS_SIN_ARCHIVO, *MARGEN_Y_PASO, PASO_PHI_M),
                  advertencias=(ACOPLE_NEGATIVO, SOBRESCRIBE),
+                 validaciones=(_rango_angulos,)),)),
+
+    Tecnica('ancho_ip', 'teoria', doc='theory/linewidth.md', variantes=(
+        Variante('unica', linewidth.ancho_linea_ip, **ANCHO_ENTRADA,
+                 parametros=(*ANCHO_DATOS, MAGN, G, DAMP, HU, HC, ANG_U, FRECUENCIA,
+                             *ANGULOS_BARRIDO, *ANCHO_INHOMOGENEO,
+                             _P('G_tms', 'ensanchamiento', unidad='Oe', minimo=0),
+                             _P('ang_tms', 'ensanchamiento', unidad='°')),
+                 advertencias=(SOBRESCRIBE,),
+                 validaciones=(_rango_angulos,)),)),
+
+    Tecnica('ancho_op', 'teoria', doc='theory/linewidth.md', variantes=(
+        Variante('unica', linewidth.ancho_linea_op, **ANCHO_ENTRADA,
+                 parametros=(*ANCHO_DATOS, MAGN, G, DAMP, FRECUENCIA, *ANGULOS_BARRIDO,
+                             *ANCHO_INHOMOGENEO),
+                 advertencias=(SOBRESCRIBE,),
                  validaciones=(_rango_angulos,)),)),
 
     Tecnica('dispersion', 'teoria', doc='theory/dispersion.md', variantes=(

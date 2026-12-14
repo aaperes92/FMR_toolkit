@@ -22,6 +22,7 @@
     "material": "Material",
     "anisotropia": "Anisotropy",
     "campo": "Field",
+    "ensanchamiento": "Broadening",
     "simulacion": "Simulation",
     "avanzado": "Advanced"
   },
@@ -32,6 +33,8 @@
     "angular_ip": {"nombre": "In-plane angular · single layer", "descripcion": "Theoretical Hr vs in-plane field angle (uniaxial + cubic anisotropy), compared with a measured angular series. Parameters are not fitted: they are chosen by hand."},
     "angular_op": {"nombre": "Out-of-plane angular · single layer", "descripcion": "Theoretical Hr with the field rotating out of plane (0° = in plane, 90° = normal), compared with a measured angular series. Layer without in-plane anisotropy."},
     "angular_bicapa": {"nombre": "In-plane angular · bilayer", "descripcion": "Hr of the acoustic and optical modes of a coupled bilayer vs in-plane field angle, compared with a measured angular series."},
+    "ancho_ip": {"nombre": "In-plane linewidth · single layer", "descripcion": "Angular dependence of the peak-to-peak linewidth with the field rotating in the plane, split into contributions: Gilbert with dragging, ΔH₀, M fluctuations, mosaicity and two-magnon scattering. Compared with a measured angular series (optional)."},
+    "ancho_op": {"nombre": "Out-of-plane linewidth · single layer", "descripcion": "Angular dependence of the peak-to-peak linewidth with the field rotating out of plane (0° = in plane, 90° = normal), split into contributions: Gilbert with dragging, ΔH₀, M_eff fluctuations and mosaicity. Compared with a measured angular series (optional)."},
     "dispersion": {"nombre": "Dispersion", "descripcion": "Dispersion relation f(H) at a fixed field angle. No measured data needed."},
     "autovectores": {"nombre": "Eigenvectors", "descripcion": "Precession of M at resonance: dynamic components vs time, precession ellipses and an animated GIF. No measured data needed."},
     "ondas_espin": {"nombre": "Spin waves", "descripcion": "Spin-wave dispersion of an in-plane magnetised film (Kalinikos-Slavin): surface mode (SW) f vs H at fixed k, or SW and backward volume mode (BVW) f vs k at fixed field. No measured data needed."}
@@ -137,7 +140,14 @@
     "campo": {"etiqueta": "Applied field", "ayuda": "In-plane applied field, along M."},
     "k_min": {"etiqueta": "Minimum k", "ayuda": "First wave number. Entered in µm⁻¹."},
     "k_max": {"etiqueta": "Maximum k", "ayuda": "Last wave number. Entered in µm⁻¹."},
-    "n_puntos": {"etiqueta": "Points in k", "ayuda": "Number of k values between minimum and maximum k."}
+    "n_puntos": {"etiqueta": "Points in k", "ayuda": "Number of k values between minimum and maximum k."},
+    "col_err_ancho": {"etiqueta": "Width error column", "ayuda": "Column with the linewidth error, for the error bars. Empty = no error bars. output_1peak.txt: 4."},
+    "rango_defasaje_deg": {"etiqueta": "Automatic offset range", "ayuda": "The automatic offset is searched between −range and +range."},
+    "dH0": {"etiqueta": "ΔH₀", "ayuda": "Constant inhomogeneous broadening, the same at every angle. 0 = not included."},
+    "dM": {"etiqueta": "M spread", "ayuda": "Spread of the magnetisation in the sample. Broadens the line by |∂Hr/∂M|·ΔM. 0 = not included."},
+    "dtheta_deg": {"etiqueta": "Mosaicity Δθ", "ayuda": "Mosaicity: spread of the angle between the field and the anisotropy axes. Broadens the line by |∂Hr/∂θ|·Δθ, which vanishes where Hr is a maximum or minimum. 0 = not included."},
+    "G_tms": {"etiqueta": "TMS strength", "ayuda": "Strength of the two-magnon scattering. 0 = not included."},
+    "ang_tms": {"etiqueta": "TMS angle", "ayuda": "In-plane direction of the defects that cause the TMS. Its contribution is maximum with M along that direction and zero at 90°.", "formula": "ΔH_TMS ∝ cos²(φ_M − ang_tms)"}
   },
   "parametros_tecnica": {
     "angular_ip": {
@@ -159,6 +169,17 @@
       "campo_min": {"etiqueta": "Minimum field (no file)", "ayuda": "First field of the simulation. Used ONLY when no input file is chosen; ignored with a file (the range comes from the data ± the margin)."},
       "campo_max": {"etiqueta": "Maximum field (no file)", "ayuda": "Last field of the simulation. Used ONLY when no input file is chosen. If at some angle the resonance is outside the range, the calculation stops with an error."},
       "col_Hr": {"etiqueta": "Hr columns", "ayuda": "Column, or list of columns separated by commas, with the experimental Hr to plot. For output_2peak.txt: 1, 3 (both lines)."}
+    },
+    "ancho_ip": {
+      "damp": {"ayuda": "Gilbert damping. Gives the Gilbert contribution with dragging (includes the misalignment between M and the field). 0 = not included."},
+      "defasaje_deg": {"ayuda": "Shift of the experimental angles so that they match the theory. Leave it EMPTY to fit it automatically from the measured Hr (needs a file)."}
+    },
+    "ancho_op": {
+      "magn": {"etiqueta": "M_eff", "ayuda": "Effective magnetisation (the perpendicular anisotropy is included in M_eff)."},
+      "dtheta_deg": {"ayuda": "Mosaicity: spread of the local film normal. Broadens the line by |∂Hr/∂θ|·Δθ, which vanishes at 0° and 90°. 0 = not included."},
+      "dM": {"etiqueta": "M_eff spread", "ayuda": "Spread of M_eff in the sample. Δ(4πM_eff) = 4π·ΔM. 0 = not included."},
+      "damp": {"ayuda": "Gilbert damping. Gives the Gilbert contribution with dragging (includes the misalignment between M and the field). 0 = not included."},
+      "defasaje_deg": {"ayuda": "Shift of the experimental angles so that they match the theory. Leave it EMPTY to fit it automatically from the measured Hr (needs a file)."}
     },
     "dispersion": {
       "damp": {"ayuda": "Gilbert damping. It is included in the matrix, but the frequency only changes by a term of order α²."}
