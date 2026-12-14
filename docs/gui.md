@@ -42,6 +42,8 @@ written there.
 | In-plane angular · single layer | [`variacion_angular_ip`](theory/single_layer.md) | `output_*.txt` (optional) |
 | Out-of-plane angular · single layer | [`variacion_angular_op`](theory/single_layer.md) | `output_*.txt` (optional) |
 | In-plane angular · bilayer | [`variacion_angular_ip_bicapa`](theory/bilayer.md) | `output_*.txt` (optional) |
+| In-plane linewidth · single layer | [`ancho_linea_ip`](theory/linewidth.md) | `output_*.txt` (optional) |
+| Out-of-plane linewidth · single layer | [`ancho_linea_op`](theory/linewidth.md) | `output_*.txt` (optional) |
 | Dispersion (single layer / two layers) | [`dispersion_1capa`, `dispersion_2capas`](theory/dispersion.md) | none |
 | Eigenvectors (single layer / bilayer) | [`autovectores_1capa`, `autovectores_bicapa`](theory/eigenvectors.md) | none |
 | Spin waves (f vs H / f vs k) | [`frecuencia_vs_campo_sw`, `frecuencia_vs_k`](theory/spin_waves.md) | none |

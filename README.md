@@ -20,7 +20,7 @@ The toolkit grew out of the analysis codes written during a PhD on magnetic thin
 | `theory.dispersion` | Dispersion relations f(H), single layer and bilayer | Available | [docs](docs/theory/dispersion.md) |
 | `theory.eigenvectors` | Precession of M at resonance (dynamic components, ellipses, GIF), single layer and bilayer | Available | [docs](docs/theory/eigenvectors.md) |
 | `theory.spin_waves` | Spin-wave dispersion of a thin film (Kalinikos–Slavin): f vs H (SW) and f vs k (SW and BVW) for several thickness modes | Available | [docs](docs/theory/spin_waves.md) |
-| `theory.linewidth` | Angular dependence of the linewidth and its contributions | In progress | — |
+| `theory.linewidth` | Angular dependence of the linewidth of a single layer (in plane and out of plane), split into Gilbert with dragging, ΔH₀, M spread, mosaicity and two-magnon scattering | Available | [docs](docs/theory/linewidth.md) |
 | `gui` | Tkinter graphical interface: every technique above without writing code | Available | [docs](docs/gui.md) |
 
 Function and variable names are in Spanish. The documentation is in English.
@@ -35,7 +35,7 @@ its parameters (with units), its return value and the files it writes.
 - **[Conventions](docs/conventions.md)** — units, angles, linewidth definitions and file formats used by every module. Read this first.
 - **[Graphical interface](docs/gui.md)** — how to launch the GUI and what each part does.
 - **Experiment:** [`fit_positive`](docs/experiment/fit_positive.md) · [`fit_bipolar`](docs/experiment/fit_bipolar.md) · [`broadband`](docs/experiment/broadband.md)
-- **Theory:** [overview](docs/theory/overview.md) · [`free_energy`](docs/theory/free_energy.md) · [`smit_beljers`](docs/theory/smit_beljers.md) · [`single_layer`](docs/theory/single_layer.md) · [`bilayer`](docs/theory/bilayer.md) · [`dispersion`](docs/theory/dispersion.md) · [`eigenvectors`](docs/theory/eigenvectors.md) · [`spin_waves`](docs/theory/spin_waves.md)
+- **Theory:** [overview](docs/theory/overview.md) · [`free_energy`](docs/theory/free_energy.md) · [`smit_beljers`](docs/theory/smit_beljers.md) · [`single_layer`](docs/theory/single_layer.md) · [`bilayer`](docs/theory/bilayer.md) · [`dispersion`](docs/theory/dispersion.md) · [`eigenvectors`](docs/theory/eigenvectors.md) · [`spin_waves`](docs/theory/spin_waves.md) · [`linewidth`](docs/theory/linewidth.md)
 
 ---
 
@@ -172,6 +172,7 @@ Experiment modules write their outputs to the same folder as the input data.
 | `bilayer` | `output_angular_IP_bicapa_A<A>_eje<angle>.txt` and `.pdf` |
 | `dispersion` | `Dispersion_1capa_magn<Ms>_<angle>deg.txt` / `Dispersion_2capas_A<A>_<angle>deg.txt` and `.pdf` (in `carpeta`) |
 | `eigenvectors` | `autovectores_*.txt`, `componentes_*.png`, `elipse(s)_*.png`, `precesion_*.gif`, `dispersion_*.png` (in `carpeta`) |
+| `linewidth` | `output_ancho_IP_magn<Ms>_dM<dM>_dtheta<dθ>.txt` / `output_ancho_OP_magn<Meff>_dM<dM>_dtheta<dθ>.txt` and `.pdf` |
 | `spin_waves` | `SW_f_vs_H_k<k>um-1_d<d>nm.txt` / `SW_BVW_f_vs_k_H<H>Oe_d<d>nm.txt` and `.jpg` (in `carpeta`) |
 
 The theory modules that do not read an experimental file write into the folder given by `carpeta`. The exact columns of every file are listed in the [documentation](docs/README.md).
@@ -231,7 +232,8 @@ fmr-toolkit/
 │   │   ├── bilayer.py        # angular dependence, bilayer
 │   │   ├── dispersion.py     # dispersion relations
 │   │   ├── eigenvectors.py   # precession at resonance
-│   │   └── spin_waves.py     # spin-wave dispersion (Kalinikos–Slavin)
+│   │   ├── spin_waves.py     # spin-wave dispersion (Kalinikos–Slavin)
+│   │   └── linewidth.py      # angular dependence of the linewidth, single layer
 │   ├── plotting.py
 │   └── gui/                  # Tkinter interface (python -m fmrtoolkit.gui)
 ├── examples/

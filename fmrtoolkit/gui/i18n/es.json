@@ -22,6 +22,7 @@
     "material": "Material",
     "anisotropia": "Anisotropía",
     "campo": "Campo",
+    "ensanchamiento": "Ensanchamiento",
     "simulacion": "Simulación",
     "avanzado": "Avanzado"
   },
@@ -32,6 +33,8 @@
     "angular_ip": {"nombre": "Var. angular en el plano · 1 capa", "descripcion": "Hr teórico en función del ángulo del campo en el plano (anisotropía uniaxial + cúbica), comparado con una serie angular medida. Los parámetros no se ajustan: se eligen a mano."},
     "angular_op": {"nombre": "Var. angular fuera del plano · 1 capa", "descripcion": "Hr teórico con el campo rotando fuera del plano (0° = en el plano, 90° = normal), comparado con una serie angular medida. Capa sin anisotropía en el plano."},
     "angular_bicapa": {"nombre": "Var. angular en el plano · bicapa", "descripcion": "Hr de los modos acústico y óptico de una bicapa acoplada en función del ángulo del campo en el plano, comparado con una serie angular medida."},
+    "ancho_ip": {"nombre": "Ancho de línea en el plano · 1 capa", "descripcion": "Variación angular del ancho de línea pico a pico con el campo rotando en el plano, separado en contribuciones: Gilbert con arrastre, ΔH₀, fluctuaciones de M, mosaicidad y two-magnon scattering. Se compara con una serie angular medida (opcional)."},
+    "ancho_op": {"nombre": "Ancho de línea fuera del plano · 1 capa", "descripcion": "Variación angular del ancho de línea pico a pico con el campo rotando fuera del plano (0° = en el plano, 90° = normal), separado en contribuciones: Gilbert con arrastre, ΔH₀, fluctuaciones de M_eff y mosaicidad. Se compara con una serie angular medida (opcional)."},
     "dispersion": {"nombre": "Dispersión", "descripcion": "Relación de dispersión f(H) para un ángulo del campo fijo. No necesita datos medidos."},
     "autovectores": {"nombre": "Autovectores", "descripcion": "Precesión de M en la resonancia: componentes dinámicas en el tiempo, elipses de precesión y un GIF animado. No necesita datos medidos."},
     "ondas_espin": {"nombre": "Ondas de espín", "descripcion": "Relaciones de dispersión de ondas de espín en una película magnetizada en el plano (Kalinikos-Slavin): modo de superficie (SW) f vs H a k fijo, o SW y modo de volumen hacia atrás (BVW) f vs k a campo fijo. No necesita datos medidos."}
@@ -137,7 +140,14 @@
     "campo": {"etiqueta": "Campo aplicado", "ayuda": "Campo aplicado en el plano, a lo largo de M."},
     "k_min": {"etiqueta": "k mínimo", "ayuda": "Primer número de onda. Se escribe en µm⁻¹."},
     "k_max": {"etiqueta": "k máximo", "ayuda": "Último número de onda. Se escribe en µm⁻¹."},
-    "n_puntos": {"etiqueta": "Puntos en k", "ayuda": "Cantidad de valores de k entre k mínimo y k máximo."}
+    "n_puntos": {"etiqueta": "Puntos en k", "ayuda": "Cantidad de valores de k entre k mínimo y k máximo."},
+    "col_err_ancho": {"etiqueta": "Columna del error del ancho", "ayuda": "Columna con el error del ancho, para las barras de error. Vacío = sin barras. output_1peak.txt: 4."},
+    "rango_defasaje_deg": {"etiqueta": "Rango del desfasaje automático", "ayuda": "El desfasaje automático se busca entre −rango y +rango."},
+    "dH0": {"etiqueta": "ΔH₀", "ayuda": "Ensanchamiento inhomogéneo constante, igual en todos los ángulos. 0 = no se incluye."},
+    "dM": {"etiqueta": "Dispersión de M", "ayuda": "Dispersión de la magnetización en la muestra. Ensancha la línea en |∂Hr/∂M|·ΔM. 0 = no se incluye."},
+    "dtheta_deg": {"etiqueta": "Mosaicidad Δθ", "ayuda": "Mosaicidad: dispersión del ángulo entre el campo y los ejes de anisotropía. Ensancha la línea en |∂Hr/∂θ|·Δθ, que se anula donde Hr es máximo o mínimo. 0 = no se incluye."},
+    "G_tms": {"etiqueta": "Intensidad del TMS", "ayuda": "Intensidad del two-magnon scattering. 0 = no se incluye."},
+    "ang_tms": {"etiqueta": "Ángulo del TMS", "ayuda": "Dirección en el plano de los defectos que producen el TMS. Su contribución es máxima con M en esa dirección y nula a 90°.", "formula": "ΔH_TMS ∝ cos²(φ_M − ang_tms)"}
   },
   "parametros_tecnica": {
     "angular_ip": {
@@ -159,6 +169,17 @@
       "campo_min": {"etiqueta": "Campo mínimo (sin archivo)", "ayuda": "Primer campo de la simulación. Se usa SOLO si no se elige archivo de entrada; con archivo se ignora (el rango sale de los datos ± el margen)."},
       "campo_max": {"etiqueta": "Campo máximo (sin archivo)", "ayuda": "Último campo de la simulación. Se usa SOLO si no se elige archivo de entrada. Si en algún ángulo la resonancia no cae en el rango, el cálculo da error."},
       "col_Hr": {"etiqueta": "Columnas de Hr", "ayuda": "Columna, o lista de columnas separadas por coma, con el Hr experimental que se grafica. Para output_2peak.txt: 1, 3 (las dos líneas)."}
+    },
+    "ancho_ip": {
+      "damp": {"ayuda": "Amortiguamiento de Gilbert. Da la contribución de Gilbert con arrastre (incluye el desalineamiento entre M y el campo). 0 = no se incluye."},
+      "defasaje_deg": {"ayuda": "Corrimiento de los ángulos experimentales para que coincidan con la teoría. Dejalo VACÍO para que se ajuste solo con los Hr medidos (necesita archivo)."}
+    },
+    "ancho_op": {
+      "magn": {"etiqueta": "M_eff", "ayuda": "Magnetización efectiva (la anisotropía perpendicular queda incluida en M_eff)."},
+      "dtheta_deg": {"ayuda": "Mosaicidad: dispersión de la normal local de la película. Ensancha la línea en |∂Hr/∂θ|·Δθ, que se anula en 0° y 90°. 0 = no se incluye."},
+      "dM": {"etiqueta": "Dispersión de M_eff", "ayuda": "Dispersión de M_eff en la muestra. Δ(4πM_eff) = 4π·ΔM. 0 = no se incluye."},
+      "damp": {"ayuda": "Amortiguamiento de Gilbert. Da la contribución de Gilbert con arrastre (incluye el desalineamiento entre M y el campo). 0 = no se incluye."},
+      "defasaje_deg": {"ayuda": "Corrimiento de los ángulos experimentales para que coincidan con la teoría. Dejalo VACÍO para que se ajuste solo con los Hr medidos (necesita archivo)."}
     },
     "dispersion": {
       "damp": {"ayuda": "Amortiguamiento de Gilbert. Se incluye en la matriz, pero la frecuencia cambia solo en un término del orden de α²."}
