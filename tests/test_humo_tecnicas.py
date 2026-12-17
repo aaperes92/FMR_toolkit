@@ -56,6 +56,14 @@ class TestHumoTecnicas(unittest.TestCase):
                    header='Frecuencia,Hr1,Ancho,err_Hr1,err_Ancho1,phi1', comments='')
         np.savetxt(base / 'ip.txt', [[0, 3600], [90, 3700]], delimiter=',', header='a,b', comments='')
         np.savetxt(base / 'op.txt', [[0, 1000], [90, 13000]], delimiter=',', header='a,b', comments='')
+        # Ancho de línea: formato de output_1peak.txt (ángulo, Hr, ancho, err_Hr, err_ancho, fase)
+        M, g, f = 790, 2.2, 9.76e9                      # valores por defecto de linewidth
+        hr_op = (_kittel_ip(M, g, f), 2 * np.pi * f / (8794000 * g) + 4 * np.pi * M)
+        for nombre, filas in (('ancho_ip.txt', [[0, _kittel_ip(M, g, f) - 59, 160, 1, 5, 0],
+                                                 [90, _kittel_ip(M, g, f) + 59, 160, 1, 5, 0]]),
+                              ('ancho_op.txt', [[0, hr_op[0], 160, 1, 5, 0], [90, hr_op[1], 160, 1, 5, 0]])):
+            np.savetxt(base / nombre, filas, delimiter=',',
+                       header='Angulo,Hr1,Ancho,err_Hr1,err_Ancho1,phi1', comments='')
         np.savetxt(base / 'bi.txt', [[0, 2400, 1, 3600, 1], [90, 2400, 1, 3600, 1]], delimiter=',',
                    header='a,b,c,d,e', comments='')
 
@@ -139,6 +147,27 @@ class TestHumoTecnicas(unittest.TestCase):
         r = ejecutar(variante.funcion, kwargs, str(self.base))
         self.assertFalse(r.ok)
         self.assertIn('campo_min', str(r.excepcion))
+
+    def test_ancho_de_linea(self):
+        r = self.correr('ancho_ip', entrada='ancho_ip.txt', ang_fin=90, paso_ang=45,
+                        dH0=5, dM=10, dtheta_deg=1, G_tms=20, col_err_ancho=4)
+        v = r.valor
+        self.assertIn('dH_tms', v)
+        suma = v['dH_gilbert'] + v['dH0'] + v['dH_tms'] + v['dH_M'] + v['dH_theta']
+        np.testing.assert_allclose(v['dH_total'], suma)
+        r = self.correr('ancho_op', entrada='ancho_op.txt', paso_ang=45, dH0=5, col_err_ancho=4)
+        self.assertNotIn('dH_tms', r.valor)
+
+    def test_ancho_de_linea_defasaje_automatico_y_sin_archivo(self):
+        # Campo del defasaje vacío en la GUI -> None -> se ajusta con los Hr medidos
+        r = self.correr('ancho_op', entrada='ancho_op.txt', paso_ang=45, defasaje_deg=None)
+        self.assertLess(abs(r.valor['defasaje_deg']), 0.5)
+        self.assertIn('Defasaje ajustado', r.consola)
+        # Sin archivo: solo teoría; con defasaje automático avisa y usa 0
+        r = self.correr('ancho_ip', paso_ang=90, defasaje_deg=None)
+        self.assertEqual(r.valor['defasaje_deg'], 0)
+        self.assertTrue(any('AVISO' in a for a in r.avisos))
+        self.correr('ancho_op', paso_ang=45)
 
     def test_ondas_de_espin(self):
         r = self.correr('ondas_espin', 'f_vs_H', modos=[0, 2])
